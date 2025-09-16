@@ -1,0 +1,262 @@
+.container {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  margin: 30px;
+}
+
+.title-container {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  margin-bottom: 10px;
+}
+
+.title {
+  font-size: 50px;
+  margin-bottom: 10px;
+
+  @media (max-width: 768px) {
+    font-size: 30px;
+  }
+}
+
+.date {
+  @media (max-width: 768px) {
+    font-size: 13px;
+  }
+}
+
+.attempt-container {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  margin-bottom: 5px;
+}
+
+.line {
+  width: 100%;
+  height: 10px;
+  background-color: rgb(61, 61, 61);
+  border-radius: 5px;
+  margin: 30px 0;
+}
+
+.word-container {
+  display: flex;
+  margin-top: 5px;
+
+  @media (max-width: 768px) {
+    margin-top: 2px;
+  }
+}
+
+.seven {
+  @media (max-width: 768px) {
+    width: 26px !important;
+    height: 34px !important;
+    font-size: 21px !important;
+  }
+}
+
+.eight {
+  @media (max-width: 768px) {
+    width: 22px !important;
+    height: 30px !important;
+    font-size: 18px !important;
+  }
+}
+
+.nine {
+  @media (max-width: 768px) {
+    width: 18px !important;
+    height: 26px !important;
+    font-size: 15px !important;
+  }
+}
+
+.ten {
+  @media (max-width: 768px) {
+    width: 16px !important;
+    height: 24px !important;
+    font-size: 13px !important;
+  }
+}
+
+.eleven {
+  @media (max-width: 768px) {
+    width: 14px !important;
+    height: 22px !important;
+    font-size: 11px !important;
+  }
+}
+
+.twelve {
+  @media (max-width: 768px) {
+    width: 12px !important;
+    height: 20px !important;
+    font-size: 10px !important;
+  }
+}
+
+.character {
+  margin: 5px;
+  border: none;
+  outline: none;
+  font-size: 25px;
+  text-align: center;
+  vertical-align: middle;
+  width: 50px;
+  height: 50px;
+  background-color: rgb(68, 68, 68);
+  color: white;
+  text-transform: uppercase;
+  font-family: 'Roboto Slab';
+  border-radius: 8px;
+  transition: backgound-color 0.5s;
+
+  @media (max-width: 768px) {
+    margin: 3px;
+    width: 30px;
+    height: 38px;
+    font-size: 24px;
+    pointer-events: none;
+    border-radius: 5px;
+  }
+}
+
+.enter {
+  margin: 28px 0 20px 0;
+  padding: 10px 20px;
+  border-radius: 6px;
+  border: none;
+  background-color: rgb(61, 61, 61);
+  font-family: 'Roboto Slab';
+  cursor: pointer;
+  font-size: 16px;
+  transition: transform 0.2s;
+  color: white;
+
+  &:hover {
+    transform: scale(1.05);
+  }
+
+  &:active {
+    transform: scale(1.1);
+  }
+
+  @media (max-width: 768px) {
+    &:hover {
+      transform: none;
+    }
+
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+.success {
+  font-size: 18px;
+  margin: 20px 0 15px 0;
+  color: rgb(152 223 152);
+
+  @media (max-width: 768px) {
+    font-size: 14px;
+  }
+}
+
+.error {
+  font-size: 18px;
+  margin: 8px 0px 15px 0;
+  color: rgb(255, 145, 145);
+
+  @media (max-width: 768px) {
+    font-size: 14px;
+  }
+}
+
+.green {
+  transition: background-color 0.2s;
+  background-color: rgb(59, 105, 59) !important;
+}
+
+.yellow {
+  transition: background-color 0.2s;
+  background-color: rgb(175, 167, 98) !important;
+}
+
+.orange {
+  transition: background-color 0.2s;
+  background-color: rgb(137, 96, 72) !important;
+}
+
+.dark-grey {
+  transition: background-color 0.2s;
+  background-color: rgb(45, 45, 45) !important;
+}
+
+.back-space {
+  background-color: rgb(83, 83, 83) !important;
+  font-family: 'Segoe UI Symbol', sans-serif !important;
+
+  @media (max-width: 768px) {
+    font-size: 30px !important;
+  }
+}
+
+.keyboard-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 15px;
+  margin-bottom: 20px;
+}
+
+.keyboard-row {
+  display: flex;
+}
+
+.keyboard-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 45px;
+  height: 60px;
+  background-color: rgb(61, 61, 61);
+  margin: 4px;
+  border-radius: 4px;
+  border: none;
+  font-family: 'Roboto Slab';
+  font-size: 20px;
+  color: white;
+  cursor: pointer;
+  transition: transform 0.2s;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+
+  &:hover {
+    transform: scale(0.95);
+  }
+
+  &:active {
+    transform: scale(0.9);
+  }
+
+  @media (max-width: 768px) {
+    margin: 1px;
+    width: 34px;
+    height: 50px;
+    font-size: 20px;
+
+    &:hover {
+      transform: none;
+    }
+
+    &:active {
+      transform: none;
+    }
+  }
+}

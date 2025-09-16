@@ -1,0 +1,11 @@
+.footer-container {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  margin-inline: 20px;
+
+  .copyright {
+    font-size: 13px;
+    color: lightgray;
+  }
+}

@@ -1,0 +1,14 @@
+.header-container {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  margin-inline: 20px;
+
+  .title {
+    font-size: 30px;
+  }
+
+  .links {
+    margin-left: auto;
+  }
+}
