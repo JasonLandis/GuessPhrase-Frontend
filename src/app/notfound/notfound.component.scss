@@ -1,3 +1,12 @@
+:host {
+  flex: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
 .error-message {
-  font-size: 50px;
+  margin: 40px;
+  font-size: 40px;
+  color: var(--error-color);
 }

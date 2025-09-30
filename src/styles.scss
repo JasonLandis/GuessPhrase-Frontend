@@ -1,3 +1,7 @@
+:root {
+  --error-color: rgb(255, 160, 160);
+}
+
 body {
   height: 100%;
   margin: 0;
@@ -13,4 +17,16 @@ a {
 
 button {
   cursor: pointer;
+  padding: 8px;
+  border-radius: 5px;
+  border: none;
+  font-family: 'Roboto Slab';
+
+  &:hover {
+    background-color: rgb(224, 255, 214);
+  }
+
+  &:active {
+    background-color: rgb(209, 255, 194);
+  }
 }

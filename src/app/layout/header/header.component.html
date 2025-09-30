@@ -1,6 +1,11 @@
 <div class="header-container">
   <a href="/" class="title">GuessPhrase</a>
   <div class="links">
-    <a href="/login">Login</a>
+    @if (username) {
+      <a [href]="`/profile/${username}`">{{ username }}</a>
+    }
+    @else {
+      <a href="/login">Login</a>
+    }
   </div>
 </div>

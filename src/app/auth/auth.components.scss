@@ -29,21 +29,6 @@ form {
     }
   }
 
-  button {
-    padding: 8px;
-    border-radius: 5px;
-    border: none;
-    font-family: 'Roboto Slab';
-
-    &:hover {
-      background-color: rgb(224, 255, 214);
-    }
-
-    &:active {
-      background-color: rgb(209, 255, 194);
-    }
-  }
-
   .error {
     margin: -6px 0 10px 0;
     color: rgb(255, 160, 160);

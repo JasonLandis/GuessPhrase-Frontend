@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { FormGroup, FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { TRegisterSchema, registerSchema } from '@jlandis1/guessphrase-shared';
 import { AuthService } from '../auth.service';
@@ -12,7 +13,8 @@ import { zodValidator, ControlsOf } from '../../utils/zodvalidator';
   styleUrl: '../auth.components.scss',
 })
 export class RegisterComponent {
-  private service = inject(AuthService);
+  private authService = inject(AuthService);
+  private router = inject(Router);
 
   public triedSubmit = false;
   public serverError = "";
@@ -32,13 +34,23 @@ export class RegisterComponent {
     this.triedSubmit = true;
     if (this.registerForm.invalid) return;
     this.loading = true;
-    this.service.register(this.registerForm.value as TRegisterSchema)
+    this.authService.register(this.registerForm.value as TRegisterSchema)
       .pipe(
         finalize(() => this.loading = false)
       )
       .subscribe({
-        next: (result) => localStorage.setItem('accessToken', result),
-        error: (err) => this.serverError = err.error,
+        next: (result) => {
+          this.authService.setUser(result);
+          this.router.navigate(['/']);
+        },
+        error: (err) => {
+          if (err.error && typeof err.error === 'string') {
+            this.serverError = err.error;
+          }
+          else {
+            this.serverError = "An unkown error occured";
+          }
+        }
     });
   }
 

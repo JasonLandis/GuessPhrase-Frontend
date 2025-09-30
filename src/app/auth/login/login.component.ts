@@ -13,8 +13,8 @@ import { zodValidator, ControlsOf } from '../../utils/zodvalidator';
   styleUrl: '../auth.components.scss',
 })
 export class LoginComponent {
-  private service = inject(AuthService);
-  private router = inject(Router)
+  private authService = inject(AuthService);
+  private router = inject(Router);
 
   public triedSubmit = false;
   public serverError = "";
@@ -32,16 +32,23 @@ export class LoginComponent {
     this.triedSubmit = true;
     if (this.loginForm.invalid) return;
     this.loading = true;
-    this.service.login(this.loginForm.value as TLoginSchema)
+    this.authService.login(this.loginForm.value as TLoginSchema)
       .pipe(
         finalize(() => this.loading = false)
       )
       .subscribe({
         next: (result) => {
-          localStorage.setItem('accessToken', result);
+          this.authService.setUser(result);
           this.router.navigate(['/']);
         },
-        error: (err) => this.serverError = err.error
+        error: (err) => {
+          if (err.error && typeof err.error === 'string') {
+            this.serverError = err.error;
+          }
+          else {
+            this.serverError = "An unkown error occured";
+          }
+        }
     });
   }
 
