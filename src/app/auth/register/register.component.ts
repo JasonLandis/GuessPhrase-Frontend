@@ -17,7 +17,7 @@ export class RegisterComponent {
   private router = inject(Router);
 
   public triedSubmit = false;
-  public serverError = "";
+  public serverError = '';
   public loading = false;
 
   public registerForm = new FormGroup<ControlsOf<TRegisterSchema>>(
@@ -34,24 +34,22 @@ export class RegisterComponent {
     this.triedSubmit = true;
     if (this.registerForm.invalid) return;
     this.loading = true;
-    this.authService.register(this.registerForm.value as TRegisterSchema)
-      .pipe(
-        finalize(() => this.loading = false)
-      )
+    this.authService
+      .register(this.registerForm.value as TRegisterSchema)
+      .pipe(finalize(() => (this.loading = false)))
       .subscribe({
-        next: (result) => {
+        next: result => {
           this.authService.setUser(result);
           this.router.navigate(['/']);
         },
-        error: (err) => {
+        error: err => {
           if (err.error && typeof err.error === 'string') {
             this.serverError = err.error;
+          } else {
+            this.serverError = 'An unkown error occured';
           }
-          else {
-            this.serverError = "An unkown error occured";
-          }
-        }
-    });
+        },
+      });
   }
 
   public get zodErrors(): Record<string, string[]> | undefined {

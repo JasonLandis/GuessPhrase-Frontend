@@ -1,4 +1,4 @@
 export const environment = {
-    production: true,
-    apiUrl: 'TBD'
+  production: true,
+  apiUrl: 'TBD',
 };

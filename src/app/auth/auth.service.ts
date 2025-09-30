@@ -29,20 +29,24 @@ export class AuthService {
 
   public login(form: TLoginSchema): Observable<string> {
     return this.http.post<string>(`${environment.apiUrl}/auth/login`, form, {
-      withCredentials: true
+      withCredentials: true,
     });
   }
 
   public register(form: TRegisterSchema): Observable<string> {
     return this.http.post<string>(`${environment.apiUrl}/auth/register`, form, {
-      withCredentials: true
+      withCredentials: true,
     });
   }
 
   public logout(): Observable<void> {
-    return this.http.post<void>(`${environment.apiUrl}/auth/logout`, {}, {
-      withCredentials: true
-    })
+    return this.http.post<void>(
+      `${environment.apiUrl}/auth/logout`,
+      {},
+      {
+        withCredentials: true,
+      }
+    );
   }
 
   public setUser(token: string): void {

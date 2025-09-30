@@ -15,8 +15,7 @@
   <button type="submit">Submit</button>
   @if (loading) {
     <div class="loading">Loading...</div>
-  }
-  @else if (serverError !== "") {
+  } @else if (serverError !== '') {
     <div class="server-error">{{ serverError }}</div>
   }
   <div class="navigate">Register <a href="/register">here</a></div>

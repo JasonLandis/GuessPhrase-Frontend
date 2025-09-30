@@ -12,19 +12,19 @@ export class ProfileComponent {
   private authService = inject(AuthService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
-  
+
   public username: string | null = null;
 
   constructor() {
-    this.route.params.subscribe((params) => {
+    this.route.params.subscribe(params => {
       this.username = params['username'];
-    })
+    });
   }
 
   public logout(): void {
     this.authService.logout().subscribe(() => {
       this.authService.removeUser();
       this.router.navigate(['/']);
-    })
+    });
   }
 }

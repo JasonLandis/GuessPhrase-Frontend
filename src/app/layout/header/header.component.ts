@@ -12,9 +12,9 @@ export class HeaderComponent {
 
   public username: string | null = null;
 
-  constructor () {
-    this.authService.user$.subscribe((username) => {
+  constructor() {
+    this.authService.user$.subscribe(username => {
       this.username = username;
-    })
+    });
   }
 }

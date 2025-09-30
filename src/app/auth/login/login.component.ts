@@ -17,7 +17,7 @@ export class LoginComponent {
   private router = inject(Router);
 
   public triedSubmit = false;
-  public serverError = "";
+  public serverError = '';
   public loading = false;
 
   public loginForm = new FormGroup<ControlsOf<TLoginSchema>>(
@@ -32,24 +32,22 @@ export class LoginComponent {
     this.triedSubmit = true;
     if (this.loginForm.invalid) return;
     this.loading = true;
-    this.authService.login(this.loginForm.value as TLoginSchema)
-      .pipe(
-        finalize(() => this.loading = false)
-      )
+    this.authService
+      .login(this.loginForm.value as TLoginSchema)
+      .pipe(finalize(() => (this.loading = false)))
       .subscribe({
-        next: (result) => {
+        next: result => {
           this.authService.setUser(result);
           this.router.navigate(['/']);
         },
-        error: (err) => {
+        error: err => {
           if (err.error && typeof err.error === 'string') {
             this.serverError = err.error;
+          } else {
+            this.serverError = 'An unkown error occured';
           }
-          else {
-            this.serverError = "An unkown error occured";
-          }
-        }
-    });
+        },
+      });
   }
 
   public get zodErrors(): Record<string, string[]> | undefined {
