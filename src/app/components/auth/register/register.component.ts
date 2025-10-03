@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { TRegisterSchema, registerSchema } from '@jlandis1/guessphrase-shared';
 import { AuthService } from '../auth.service';
-import { zodValidator, ControlsOf } from '../../utils/zodvalidator';
+import { zodValidator, ControlsOf } from '../../../utils/zodvalidator';
 
 @Component({
   selector: 'app-register',

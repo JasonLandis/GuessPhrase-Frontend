@@ -31,7 +31,7 @@ form {
 
   .error {
     margin: -6px 0 10px 0;
-    color: rgb(255, 160, 160);
+    color: var(--error-color);
     font-size: 13px;
   }
 
@@ -51,7 +51,7 @@ form {
 
   .server-error {
     margin-top: 10px;
-    color: rgb(255, 160, 160);
+    color: var(--error-color);
     font-size: 13px;
   }
 }

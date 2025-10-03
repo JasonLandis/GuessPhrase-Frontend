@@ -1,0 +1,12 @@
+<div class="container">
+  @if (loading) {
+    <div>Loading...</div>
+  } @else {
+    <div>{{ today.toLocaleDateString() }}</div>
+    @if (phrase) {
+      <div class="phrase">{{ phrase }}</div>
+    } @else {
+      <div class="error">{{ errorMessage }}</div>
+    }
+  }
+</div>

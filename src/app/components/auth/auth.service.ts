@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { TRegisterSchema, TLoginSchema } from '@jlandis1/guessphrase-shared';
-import { environment } from '../../environments/environment';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -47,6 +47,12 @@ export class AuthService {
         withCredentials: true,
       }
     );
+  }
+
+  public refresh(accessToken: string): Observable<string> {
+    return this.http.post<string>(`${environment.apiUrl}/auth/refresh`, accessToken, {
+      withCredentials: true,
+    });
   }
 
   public setUser(token: string): void {
