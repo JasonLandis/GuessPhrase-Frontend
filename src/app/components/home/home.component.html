@@ -1,10 +1,41 @@
 <div class="container">
+  <div class="date">{{ today.toLocaleDateString() }}</div>
   @if (loading) {
     <div>Loading...</div>
   } @else {
-    <div>{{ today.toLocaleDateString() }}</div>
-    @if (phrase) {
-      <div class="phrase">{{ phrase }}</div>
+    @if (phraseSchema.phrase) {
+      @if (hintRevealed) {
+        <div>{{ phraseSchema.hint }}</div>
+      } @else {
+        <button (click)="revealHint()">Reveal hint</button>
+      }
+      <div class="phrase">
+        @for (line of phraseLines; track $index) {
+          <div class="line">
+            @for (char of line; track $index) {
+              @if (char !== ' ') {
+                <div class="tile letter"></div>
+              } @else {
+                <div class="tile"></div>
+              }
+            }
+          </div>
+        }
+      </div>
+      <button (click)="submitAttempt()">Submit</button>
+      <div class="keyboard">
+        @for (row of keyboard; track $index) {
+          <div class="row">
+            @for (key of row; track $index) {
+              @if (key === '⌫') {
+                <div class="key" style="background-color: rgb(100, 100, 100);">{{ key }}</div>
+              } @else {
+                <div class="key" style="background-color: rgb(63, 63, 63);">{{ key }}</div>
+              }
+            }
+          </div>
+        }
+      </div>
     } @else {
       <div class="error">{{ errorMessage }}</div>
     }

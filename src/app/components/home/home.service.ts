@@ -13,4 +13,8 @@ export class HomeService {
   public getGlobalPhrase(date: string): Observable<TPhraseSchema> {
     return this.http.get<TPhraseSchema>(`${environment.apiUrl}/api/phrase/global/${date}`);
   }
+
+  public submitAttempt(attempt: TPhraseSchema): Observable<void> {
+    return this.http.post<void>(`${environment.apiUrl}/api/phrase/attempt`, attempt);
+  }
 }
