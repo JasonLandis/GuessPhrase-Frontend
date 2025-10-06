@@ -21,6 +21,7 @@ module.exports = config(
         "error",
         { type: "element", prefix: "app", style: "kebab-case" },
       ],
+      "@typescript-eslint/prefer-for-of": "off"
     },
   },
   {

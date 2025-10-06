@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HomeService } from './home.service';
 import { finalize } from 'rxjs';
@@ -26,7 +26,9 @@ export class HomeComponent {
 
   public attempt: TPhraseSchema = this.phraseSchema;
 
-  public phraseLines: string[] = [];
+  public characters: string[][] = [[]];
+
+  public cursor: [number, number] = [0, 0];
 
   public hintRevealed = false;
 
@@ -69,14 +71,65 @@ export class HomeComponent {
   private createPhraseDisplay(): void {
     const charsPerLineLimit = 10;
     const words: string[] = this.phraseSchema.phrase.split(' ');
-    this.phraseLines.push(words[0]);
+    for (let i = 0; i < words[0].length; i++) {
+      this.characters[0].push('');
+    }
 
+    let line = 0;
     for (const word of words.slice(1)) {
-      if (this.phraseLines[this.phraseLines.length - 1].length + 1 + word.length <= charsPerLineLimit) {
-        this.phraseLines[this.phraseLines.length - 1] += ' ' + word;
+      if (this.characters[line].length + 1 + word.length <= charsPerLineLimit) {
+        this.characters[line].push(' ');
+        for (let i = 0; i < word.length; i++) {
+          this.characters[line].push('');
+        }
       } else {
-        this.phraseLines.push(word);
+        line++;
+        this.characters.push([]);
+        for (let i = 0; i < word.length; i++) {
+          this.characters[line].push('');
+        }
       }
     }
+  }
+
+  private moveCursorBack(): void {
+    if (this.cursor[1] > 0) {
+      this.cursor[1]--;
+      if (this.characters[this.cursor[0]][this.cursor[1]] === ' ') {
+        this.cursor[1]--;
+      }
+    } else if (this.cursor[0] > 0) {
+      this.cursor[0]--;
+      this.cursor[1] = this.characters[this.cursor[0]].length - 1;
+    }
+    this.characters[this.cursor[0]][this.cursor[1]] = '';
+  }
+
+  private moveCursorForward(): void {
+    if (this.cursor[1] < this.characters[this.cursor[0]].length - 1) {
+      this.cursor[1]++;
+      if (this.characters[this.cursor[0]][this.cursor[1]] === ' ') {
+        this.cursor[1]++;
+      }
+    } else if (this.cursor[0] < this.characters.length - 1) {
+      this.cursor[0]++;
+      this.cursor[1] = 0;
+    } else if (this.cursor[0] === this.characters.length - 1) {
+      this.cursor[0] = this.characters.length;
+      this.cursor[1] = 0;
+    }
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  handleKey(e: KeyboardEvent): void {
+    if (e.key === 'Backspace') {
+      this.moveCursorBack();
+      return;
+    }
+    
+    if (!/^[A-Za-z]$/.test(e.key)) return;
+
+    this.characters[this.cursor[0]][this.cursor[1]] = e.key;
+    this.moveCursorForward();
   }
 }
