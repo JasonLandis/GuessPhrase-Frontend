@@ -24,16 +24,19 @@ export class HomeComponent {
     to_user: null
   };
 
-  public attempt: TPhraseSchema = this.phraseSchema;
+  public attempt: TPhraseSchema = {
+    ...this.phraseSchema,
+    phrase: ''
+  };
 
   public characters: string[][] = [[]];
-
   public cursor: [number, number] = [0, 0];
 
-  public hintRevealed = false;
+  public validationErrors: string[] = [];
 
   public loading = true;
   public errorMessage = '';
+  public hintRevealed = false;
 
   public keyboard: string[][] = [
     ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
@@ -48,7 +51,7 @@ export class HomeComponent {
       .subscribe({
         next: result => {
           this.phraseSchema = result;
-          this.createPhraseDisplay();
+          this.characters = this.convertPhraseToDisplayCharacters(result.phrase);
         },
         error: err => {
           if (err.error && typeof err.error === 'string') {
@@ -65,34 +68,18 @@ export class HomeComponent {
   }
 
   public submitAttempt(): void {
-    return;
-  }
-
-  private createPhraseDisplay(): void {
-    const charsPerLineLimit = 10;
-    const words: string[] = this.phraseSchema.phrase.split(' ');
-    for (let i = 0; i < words[0].length; i++) {
-      this.characters[0].push('');
+    this.validateAttempt();
+    if (this.validationErrors.length > 0) {
+      return;
     }
 
-    let line = 0;
-    for (const word of words.slice(1)) {
-      if (this.characters[line].length + 1 + word.length <= charsPerLineLimit) {
-        this.characters[line].push(' ');
-        for (let i = 0; i < word.length; i++) {
-          this.characters[line].push('');
-        }
-      } else {
-        line++;
-        this.characters.push([]);
-        for (let i = 0; i < word.length; i++) {
-          this.characters[line].push('');
-        }
-      }
-    }
-  }
+    this.attempt.phrase = this.convertDisplayCharactersToPhrase(this.characters);
+  }  
 
-  private moveCursorBack(): void {
+  public moveCursorBack(del?: boolean): void {
+    if (del && this.cursor[0] === this.characters.length - 1 && this.cursor[1] === this.characters[this.cursor[0]].length - 1) {
+      this.characters[this.cursor[0]][this.cursor[1]] = '';
+    }
     if (this.cursor[1] > 0) {
       this.cursor[1]--;
       if (this.characters[this.cursor[0]][this.cursor[1]] === ' ') {
@@ -102,10 +89,11 @@ export class HomeComponent {
       this.cursor[0]--;
       this.cursor[1] = this.characters[this.cursor[0]].length - 1;
     }
-    this.characters[this.cursor[0]][this.cursor[1]] = '';
+    if (del) this.characters[this.cursor[0]][this.cursor[1]] = '';
   }
 
-  private moveCursorForward(): void {
+  public moveCursorForward(key?: string): void {
+    if (key) this.characters[this.cursor[0]][this.cursor[1]] = key;
     if (this.cursor[1] < this.characters[this.cursor[0]].length - 1) {
       this.cursor[1]++;
       if (this.characters[this.cursor[0]][this.cursor[1]] === ' ') {
@@ -114,22 +102,83 @@ export class HomeComponent {
     } else if (this.cursor[0] < this.characters.length - 1) {
       this.cursor[0]++;
       this.cursor[1] = 0;
-    } else if (this.cursor[0] === this.characters.length - 1) {
-      this.cursor[0] = this.characters.length;
-      this.cursor[1] = 0;
     }
+  }
+
+  private validateAttempt(): void {
+    this.validationErrors = [];
+    if (this.characters.flat().includes("")) {
+      this.validationErrors.push('The phrase is missing some characters...');
+      return;
+    }
+  }
+
+  private convertPhraseToDisplayCharacters(phrase: string): string[][] {
+    const result: string[][] = [[]];
+    const charsPerLineLimit = 10;
+    const words: string[] = phrase.split(' ');
+    for (let i = 0; i < words[0].length; i++) {
+      result[0].push('');
+    }
+
+    let line = 0;
+    for (const word of words.slice(1)) {
+      if (result[line].length + 1 + word.length <= charsPerLineLimit) {
+        result[line].push(' ');
+        for (let i = 0; i < word.length; i++) {
+          result[line].push('');
+        }
+      } else {
+        line++;
+        result.push([]);
+        for (let i = 0; i < word.length; i++) {
+          result[line].push('');
+        }
+      }
+    }
+
+    return result;
+  }
+
+  private convertDisplayCharactersToPhrase(displayCharacters: string[][]): string {
+    let result = '';
+    for (let i = 0; i < displayCharacters.length; i++) {
+      if (i > 0) result += ' ';
+      for (let j = 0; j < displayCharacters[i].length; j++) {
+        result += displayCharacters[i][j];
+      }
+    }
+
+    return result;
   }
 
   @HostListener('window:keydown', ['$event'])
   handleKey(e: KeyboardEvent): void {
-    if (e.key === 'Backspace') {
-      this.moveCursorBack();
+    if (e.key === 'Backspace' || e.key === 'ArrowLeft') {
+      this.moveCursorBack(e.key === 'Backspace' ? true : false);
       return;
     }
-    
-    if (!/^[A-Za-z]$/.test(e.key)) return;
 
-    this.characters[this.cursor[0]][this.cursor[1]] = e.key;
-    this.moveCursorForward();
+    if (e.key === ' ' || e.key === 'ArrowRight') {
+      this.moveCursorForward();
+      return;
+    }
+
+    if (e.key === 'Delete') {
+      this.characters[this.cursor[0]][this.cursor[1]] = '';
+      return;
+    }
+
+    if (!/^[A-Za-z]$/.test(e.key)) return;
+    
+    this.moveCursorForward(e.key);
+  }
+
+  @HostListener('window:click', ['$event'])
+  handleClick(e: MouseEvent): void {
+    if ((e.target as HTMLDivElement).classList.contains('letter')) {
+      this.cursor[0] = +(e.target as HTMLDivElement).id[0];
+      this.cursor[1] = +(e.target as HTMLDivElement).id[1];
+    }
   }
 }

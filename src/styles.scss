@@ -15,8 +15,9 @@ a {
   text-decoration: none;
 }
 
-button {
+.button {
   cursor: pointer;
+  outline: none;
   padding: 8px;
   border-radius: 5px;
   border: none;

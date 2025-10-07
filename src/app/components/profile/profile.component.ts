@@ -27,4 +27,8 @@ export class ProfileComponent {
       this.router.navigate(['/']);
     });
   }
+
+  public addFriend(): void {
+      return;
+  }
 }
