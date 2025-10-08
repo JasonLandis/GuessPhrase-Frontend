@@ -56,6 +56,22 @@
           background-color: rgb(95, 95, 95);
         }
       }
+
+      .green {
+        background-color: rgb(52, 102, 52);
+      }
+
+      .yellow {
+        background-color: rgb(146, 145, 85);
+      }
+
+      .orange {
+        background-color: rgb(114, 87, 64);
+      }
+
+      .gray {
+        background-color: rgb(56, 56, 56);
+      }
     }
   }
 
@@ -96,7 +112,17 @@
     }
   }
 
-  .error {
+  .submit-loading {
+    margin-top: 30px;
+  }
+
+  .validation-errors {
+    margin-top: 30px;
+    color: var(--error-color);
+    font-size: 18px;
+  }
+
+  .page-error {
     margin: 40px;
     font-size: 25px;
     color: var(--error-color);

@@ -1,30 +1,45 @@
 <div class="container">
   <div class="date">{{ today.toLocaleDateString() }}</div>
-  @if (loading) {
+  @if (pageLoading) {
     <div>Loading...</div>
   } @else {
     @if (phraseSchema.phrase) {
       @if (hintRevealed) {
         <div>{{ phraseSchema.hint }}</div>
       } @else {
-        <button (click)="revealHint()" class="button">Reveal hint</button>
+        <button (click)="hintRevealed = true;" class="button">Reveal hint</button>
       }
-      <div class="phrase">
-        @for (line of characters; track $index; let i = $index) {
-          <div class="line">
-            @for (char of line; track $index; let j = $index) {
-              @if (char !== ' ') {
-                <div [id]="`${i}${j}`" class="tile letter" [class.active]="cursor[0] === i && cursor[1] === j">{{ char.toUpperCase() }}</div>
-              } @else {
-                <div class="tile"></div>
+      @for (phrase of attempts; track $index; let a = $index) {
+        <div class="phrase">
+          @for (line of characters; track $index; let i = $index) {
+            <div class="line">
+              @for (char of line; track $index; let j = $index) {
+                <div 
+                  [id]="`${i}${j}`"
+                  class="tile"
+                  [class.letter]="char !== ' '"
+                  [class.active]="cursor[0] === i && cursor[1] === j"
+                  [class.green]="attemptsAccuracyMaps.length > 0 && attemptsAccuracyMaps[a][i][j] === 'green'"
+                  [class.yellow]="attemptsAccuracyMaps.length > 0 && attemptsAccuracyMaps[a][i][j] === 'yellow'"
+                  [class.orange]="attemptsAccuracyMaps.length > 0 && attemptsAccuracyMaps[a][i][j] === 'orange'"
+                  [class.gray]="attemptsAccuracyMaps.length > 0 && attemptsAccuracyMaps[a][i][j] === 'gray'"
+                >
+                  {{ char.toUpperCase() }}
+                </div>
               }
-            }
-          </div>
-        }
-      </div>
+            </div>
+          }
+        </div>
+      }
       <button (click)="submitAttempt()" class="button">Submit</button>
-      @for (message of validationErrors; track $index) {
-        <div class="error">{{ message }}</div>
+      @if (submitLoading) {
+        <div class="submit-loading">Loading...</div>
+      } @else if (submissionErrors.length > 0) {
+        <div class="validation-errors">
+          @for (message of submissionErrors; track $index) {
+            <div>{{ message }}</div>
+          }
+        </div>
       }
       <div class="keyboard">
         @for (row of keyboard; track $index) {
@@ -40,7 +55,7 @@
         }
       </div>
     } @else {
-      <div class="error">{{ errorMessage }}</div>
+      <div class="page-error">{{ pageError }}</div>
     }
   }
 </div>

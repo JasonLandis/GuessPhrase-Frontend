@@ -18,21 +18,21 @@ export class HomeService {
     return this.http.post<void>(`${environment.apiUrl}/api/phrase/attempt`, attempt);
   }
 
-  public validateWords(words: string[]): Observable<unknown> {
+  public validateWords(words: string[]): Observable<string[]> {
     const headers = new HttpHeaders({
       'x-rapidapi-key': 'e393a45402msh0cea0e7c5e7d17ep1f750ejsnc0d8e3e09201',
       'x-rapidapi-host': 'wordsapiv1.p.rapidapi.com',
     });
 
-    const requests = words.map((word) => {
-      this.http.get(`https://wordsapiv1.p.rapidapi.com/words/${word}/definitions`, { headers }).pipe(
+    const requests: Observable<unknown>[] = words.map((word) => {
+      return this.http.get<unknown>(`https://wordsapiv1.p.rapidapi.com/words/${word}/definitions`, { headers }).pipe(
         map(() => null),
         catchError(() => of(word))
-      )
+      );
     })
 
     return forkJoin(requests).pipe(
-      map(results => results.filter((w): w is string => w !== null))
+      map(results => results.filter((w): w is string => !!w))
     );
   }
 }
