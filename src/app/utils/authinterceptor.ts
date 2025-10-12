@@ -3,6 +3,8 @@ import { inject } from '@angular/core';
 import { AuthService } from '../components/auth/auth.service';
 
 export function authInterceptor(req: HttpRequest<unknown>, next: HttpHandlerFn) {
+  if (req.url.includes('/auth/refresh')) return next(req);
+  
   const authService = inject(AuthService);
 
   const token = localStorage.getItem('accessToken');

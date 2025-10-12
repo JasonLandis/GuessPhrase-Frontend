@@ -21,8 +21,6 @@ export class AuthService {
 
       if (payload.exp && payload.exp > now) {
         this.setUser(token);
-      } else {
-        this.removeUser();
       }
     }
   }

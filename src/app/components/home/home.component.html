@@ -1,61 +1,7 @@
-<div class="container">
-  <div class="date">{{ today.toLocaleDateString() }}</div>
-  @if (pageLoading) {
-    <div>Loading...</div>
-  } @else {
-    @if (phraseSchema.phrase) {
-      @if (hintRevealed) {
-        <div>{{ phraseSchema.hint }}</div>
-      } @else {
-        <button (click)="hintRevealed = true;" class="button">Reveal hint</button>
-      }
-      @for (phrase of attempts; track $index; let a = $index) {
-        <div class="phrase">
-          @for (line of characters; track $index; let i = $index) {
-            <div class="line">
-              @for (char of line; track $index; let j = $index) {
-                <div 
-                  [id]="`${i}${j}`"
-                  class="tile"
-                  [class.letter]="char !== ' '"
-                  [class.active]="cursor[0] === i && cursor[1] === j"
-                  [class.green]="attemptsAccuracyMaps.length > 0 && attemptsAccuracyMaps[a][i][j] === 'green'"
-                  [class.yellow]="attemptsAccuracyMaps.length > 0 && attemptsAccuracyMaps[a][i][j] === 'yellow'"
-                  [class.orange]="attemptsAccuracyMaps.length > 0 && attemptsAccuracyMaps[a][i][j] === 'orange'"
-                  [class.gray]="attemptsAccuracyMaps.length > 0 && attemptsAccuracyMaps[a][i][j] === 'gray'"
-                >
-                  {{ char.toUpperCase() }}
-                </div>
-              }
-            </div>
-          }
-        </div>
-      }
-      <button (click)="submitAttempt()" class="button">Submit</button>
-      @if (submitLoading) {
-        <div class="submit-loading">Loading...</div>
-      } @else if (submissionErrors.length > 0) {
-        <div class="validation-errors">
-          @for (message of submissionErrors; track $index) {
-            <div>{{ message }}</div>
-          }
-        </div>
-      }
-      <div class="keyboard">
-        @for (row of keyboard; track $index) {
-          <div class="row">
-            @for (key of row; track $index) {
-              @if (key === '⌫') {
-                <button class="key" style="background-color: rgb(100, 100, 100);" (click)="moveCursorBack(true)">{{ key }}</button>
-              } @else {
-                <button class="key" style="background-color: rgb(63, 63, 63);" (click)="moveCursorForward(key)">{{ key }}</button>
-              }
-            }
-          </div>
-        }
-      </div>
-    } @else {
-      <div class="page-error">{{ pageError }}</div>
-    }
-  }
-</div>
+@if (loading) {
+  <div>Loading...</div>
+} @else if (phraseSchema) {
+  <app-phrase [phraseSchema]="phraseSchema"></app-phrase>
+} @else {
+  <div>{{ errorMessage }}</div>
+}
