@@ -1,22 +1,22 @@
 <form [formGroup]="loginForm" (ngSubmit)="login()">
   <div class="title">Login</div>
   <input id="username" type="text" placeholder="Username" formControlName="username" />
-  @for (error of zodErrors?.['username']; track $index) {
-    @if (triedSubmit) {
+  @if (triedSubmit) {
+    @for (error of zodErrors?.['username']; track $index) {
       <div class="error">{{ error }}</div>
     }
   }
   <input id="password" type="password" placeholder="Password" formControlName="password" />
-  @for (error of zodErrors?.['password']; track $index) {
-    @if (triedSubmit) {
+  @if (triedSubmit) {
+    @for (error of zodErrors?.['password']; track $index) {
       <div class="error">{{ error }}</div>
     }
   }
-  <button type="submit" class="button">Submit</button>
-  @if (loading) {
+  <button type="submit" class="global-button">Submit</button>
+  @if (state.status === 'LOADING') {
     <div class="loading">Loading...</div>
-  } @else if (serverError !== '') {
-    <div class="server-error">{{ serverError }}</div>
+  } @else if (state.status === 'ERROR') {
+    <div class="server-error">{{ state.errorMessages[0] }}</div>
   }
   <div class="navigate">Register <a href="/register">here</a></div>
 </form>

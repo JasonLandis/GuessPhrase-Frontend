@@ -5,6 +5,7 @@ import { finalize } from 'rxjs';
 import { TLoginSchema, loginSchema } from '@jlandis1/guessphrase-shared';
 import { AuthService } from '../auth.service';
 import { zodValidator, ControlsOf } from '../../../utils/zodvalidator';
+import { TState } from '../../../models/state';
 
 @Component({
   selector: 'app-login',
@@ -17,8 +18,7 @@ export class LoginComponent {
   private router = inject(Router);
 
   public triedSubmit = false;
-  public serverError = '';
-  public loading = false;
+  public state: TState = { status: 'EMPTY' };
 
   public loginForm = new FormGroup<ControlsOf<TLoginSchema>>(
     {
@@ -31,21 +31,17 @@ export class LoginComponent {
   public login(): void {
     this.triedSubmit = true;
     if (this.loginForm.invalid) return;
-    this.loading = true;
+    this.state.status = 'LOADING';
     this.authService
       .login(this.loginForm.value as TLoginSchema)
-      .pipe(finalize(() => (this.loading = false)))
+      .pipe(finalize(() => (this.state.status = 'EMPTY')))
       .subscribe({
-        next: result => {
+        next: (result: string) => {
           this.authService.setUser(result);
           this.router.navigate(['/']);
         },
         error: err => {
-          if (err.error && typeof err.error === 'string') {
-            this.serverError = err.error;
-          } else {
-            this.serverError = 'An unkown error occured';
-          }
+          this.state = { status: 'ERROR', errorMessages: err.error && typeof err.error === 'string' ? [err.error] : ['An unknown error occured'] };
         },
       });
   }

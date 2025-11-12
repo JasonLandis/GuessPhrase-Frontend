@@ -1,5 +1,5 @@
 
-# Frontend application built with Angular
+# Frontend built with Angular
 
 ## Project Structure
 
@@ -8,7 +8,13 @@ public/
 src/
 ├── app/
 │   ├── components/
-│   └── utils/
+│   ├── models/
+│   ├── utils/
+│   ├── app.component.html
+│   ├── app.component.scss
+│   ├── app.component.ts
+│   ├── app.config.ts
+│   └── app.routes.ts
 ├── environments/
 └── styles.scss
 ```
@@ -20,7 +26,13 @@ src/
 
 ### components
 - Contains Angular components and associated services.
-- Like components may be placed into the same subfolder.
+- Similar components may be placed into the same subfolder.
+
+---
+
+### models
+- Contains global models used throughout the application.
+- **Currently only contains the TState type which is used for state management.**
 
 ---
 
@@ -29,19 +41,36 @@ src/
 
 #### authinterceptor.ts
 - Intercepts every http request and adds the Authorization header with the access token from local storage if one exists.
+- **Excludes the auth/refresh endpoint.**
 
 #### zodvalidator.ts
 - Uses schemas defined with zod in shared library to validate forms.
 
 ---
 
+### app setup files
+- Files used for the foundation and configuration of the application.
+
+#### app.component.html/app.component.scss/app.component.ts
+- Parent component of the application.
+
+#### app.config.ts
+- Configures the application with necessary functionality.
+
+#### app.routes.ts
+- Sets up routes for the application.
+
+---
+
 ### environments
 - Contains data pertaining to specific application environments.
+- **Currently only configured for server URL used in development and production.**
 
 ---
 
 ### styles.scss
 - Contains global styles.
+- Classes defined here must start with the **global** prefix.
 
 ---
 

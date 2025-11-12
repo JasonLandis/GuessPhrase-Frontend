@@ -1,4 +1,1 @@
-export type TState = 
-    { status: 'LOADING' } |
-    { status: 'SUCCESS' } |
-    { status: 'ERROR', errorMessages: string[] }
+export type TState = { status: 'EMPTY' } | { status: 'LOADING' } | { status: 'ERROR'; errorMessages: string[] };

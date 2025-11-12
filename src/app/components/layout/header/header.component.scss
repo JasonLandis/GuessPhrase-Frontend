@@ -10,5 +10,56 @@
 
   .links {
     margin-left: auto;
+    opacity: 0.8;
+
+    &:hover {
+      opacity: 1;
+    }
+
+    .dropdown {
+      button {
+        all: unset;
+        cursor: pointer;
+        padding: 15px 0;
+      }
+
+      &:hover .dropdown-container {
+        display: block;
+      }
+
+      .dropdown-container {
+        display: none;
+        position: absolute;
+        top: 55px;
+        right: 20px;
+        background: rgb(58, 58, 58);
+        border-radius: 8px;
+
+        .dropdown-content {
+          display: flex;
+          flex-direction: column;
+
+          a,
+          button {
+            font-size: 13px;
+            padding: 7px 15px;
+
+            &:hover {
+              background-color: rgb(87, 87, 87);
+            }
+
+            &:first-child {
+              border-top-left-radius: 8px;
+              border-top-right-radius: 8px;
+            }
+
+            &:last-child {
+              border-bottom-left-radius: 8px;
+              border-bottom-right-radius: 8px;
+            }
+          }
+        }
+      }
+    }
   }
 }

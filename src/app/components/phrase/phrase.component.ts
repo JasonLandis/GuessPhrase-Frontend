@@ -1,8 +1,8 @@
 import { Component, HostListener, inject, Input, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { PhraseService } from './phrase.service';
+import { TGlobalPhraseSchema, TUserPhraseSchema } from '@jlandis1/guessphrase-shared';
 import { firstValueFrom } from 'rxjs';
-import { TPhraseSchema } from '@jlandis1/guessphrase-shared';
+import { PhraseService } from './phrase.service';
 import { AuthService } from '../auth/auth.service';
 import { TState } from '../../models/state';
 
@@ -16,9 +16,9 @@ export class PhraseComponent implements OnInit {
   private service = inject(PhraseService);
   private authService = inject(AuthService);
 
-  @Input({required: true}) public phraseSchema!: TPhraseSchema;
+  @Input({ required: true }) public phraseSchema!: TGlobalPhraseSchema | TUserPhraseSchema;
 
-  public attempts: TPhraseSchema[] = [];
+  public attempts: string[] = [];
   public attemptCharacters: string[][][] = [];
   public attemptAccuracyMaps: string[][][] = [];
   public cursor: [number, number, number] = [0, 0, 0]; // attempt, line, character; 0 indexed
@@ -31,7 +31,7 @@ export class PhraseComponent implements OnInit {
   public solved = false;
 
   public loadingAttemptsState: TState = { status: 'LOADING' };
-  public submissionState: TState = { status: 'SUCCESS' };
+  public submissionState: TState = { status: 'EMPTY' };
 
   public keyboard: string[][] = [
     ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
@@ -43,7 +43,7 @@ export class PhraseComponent implements OnInit {
 
   constructor() {
     this.authService.user$.subscribe(username => {
-      this.username = username;      
+      this.username = username;
     });
   }
 
@@ -53,49 +53,42 @@ export class PhraseComponent implements OnInit {
     }
     if (this.username) {
       this.service.getPhraseAttempts(this.phraseSchema.phrase_id).subscribe({
-        next: result => {
+        next: (result: string[]) => {
           this.attempts = result;
           if (this.attempts.length > 0) {
-            for (const attempt of this.attempts) {
-              this.attemptCharacters.push(this.convertPhraseToDisplayCharacters(attempt.phrase, false));
-              this.attemptAccuracyMaps.push(this.checkPhraseAccuracy(attempt.phrase, this.phraseSchema.phrase));
+            for (const phrase of this.attempts) {
+              this.attemptCharacters.push(this.convertPhraseToDisplayCharacters(phrase, false));
+              this.attemptAccuracyMaps.push(this.checkPhraseAccuracy(phrase, this.phraseSchema.phrase));
             }
-            if (this.attempts[this.attempts.length - 1].phrase === this.phraseSchema.phrase) {
+            if (this.attempts[this.attempts.length - 1] === this.phraseSchema.phrase) {
               this.solved = true;
             } else {
-              this.attempts.push({
-                ...this.phraseSchema,
-                phrase: ''
-              });
+              this.attempts.push('');
               this.attemptCharacters.push(this.convertPhraseToDisplayCharacters(this.phraseSchema.phrase, true));
               this.cursor[0] = this.attempts.length - 1;
             }
           } else {
-            this.attempts.push({
-              ...this.phraseSchema,
-              phrase: ''
-            });
+            this.attempts.push('');
             this.attemptCharacters.push(this.convertPhraseToDisplayCharacters(this.phraseSchema.phrase, true));
             this.cursor[0] = this.attempts.length - 1;
           }
-          this.loadingAttemptsState = { status: 'SUCCESS' };
+          this.loadingAttemptsState = { status: 'EMPTY' };
         },
         error: err => {
-          this.attempts.push({
-            ...this.phraseSchema,
-            phrase: ''
-          });
+          this.attempts.push('');
           this.attemptCharacters.push(this.convertPhraseToDisplayCharacters(this.phraseSchema.phrase, true));
           this.loadingAttemptsState = { status: 'ERROR', errorMessages: [err] };
-        }
-      })
-    } else {
-      this.attempts.push({
-        ...this.phraseSchema,
-        phrase: ''
+          this.loadingAttemptsState = {
+            status: 'ERROR',
+            errorMessages:
+              err.error && typeof err.error === 'string' ? [err.error] : ['An unknown error occured while retrieving your previous attempts'],
+          };
+        },
       });
+    } else {
+      this.attempts.push('');
       this.attemptCharacters.push(this.convertPhraseToDisplayCharacters(this.phraseSchema.phrase, true));
-      this.loadingAttemptsState = { status: 'SUCCESS' };
+      this.loadingAttemptsState = { status: 'EMPTY' };
     }
   }
 
@@ -105,34 +98,30 @@ export class PhraseComponent implements OnInit {
     if (this.submissionState.status === 'ERROR') {
       return;
     }
-    
-    this.submissionState = { status: 'SUCCESS' };
 
-    this.attempts[this.cursor[0]].phrase = this.convertDisplayCharactersToPhrase(this.attemptCharacters[this.cursor[0]]);
+    this.submissionState = { status: 'EMPTY' };
+
+    this.attempts[this.cursor[0]] = this.convertDisplayCharactersToPhrase(this.attemptCharacters[this.cursor[0]]);
 
     if (this.username) {
-      this.service.submitAttempt(this.attempts[this.cursor[0]]).subscribe({
-        error: (err) => {
-            if (err.error && typeof err.error === 'string') {
-              this.submissionState = { status: 'ERROR', errorMessages: [err.error] };
-            } else {
-              this.submissionState = { status: 'ERROR', errorMessages: ['There was an error saving your attempt'] };
-            }
-          },
-      })
+      this.service.submitAttempt({ phrase_id: this.phraseSchema.phrase_id, phrase: this.attempts[this.cursor[0]] }).subscribe({
+        error: err => {
+          this.submissionState = {
+            status: 'ERROR',
+            errorMessages: err.error && typeof err.error === 'string' ? [err.error] : ['There was an error saving your attempt'],
+          };
+        },
+      });
     }
 
-    this.attemptAccuracyMaps.push(this.checkPhraseAccuracy(this.attempts[this.cursor[0]].phrase, this.phraseSchema.phrase));
+    this.attemptAccuracyMaps.push(this.checkPhraseAccuracy(this.attempts[this.cursor[0]], this.phraseSchema.phrase));
 
-    if (this.attempts[this.cursor[0]].phrase === this.phraseSchema.phrase) {
+    if (this.attempts[this.cursor[0]] === this.phraseSchema.phrase) {
       this.solved = true;
       return;
     }
-    
-    this.attempts.push({
-      ...this.phraseSchema,
-      phrase: ''
-    });
+
+    this.attempts.push('');
     this.attemptCharacters.push(this.convertPhraseToDisplayCharacters(this.phraseSchema.phrase, true));
     this.cursor[0]++;
     this.cursor[1] = 0;
@@ -140,7 +129,11 @@ export class PhraseComponent implements OnInit {
   }
 
   public moveCursorBack(del: boolean): void {
-    if (del && this.cursor[1] === this.attemptCharacters[this.cursor[0]].length - 1 && this.cursor[2] === this.attemptCharacters[this.cursor[0]][this.cursor[1]].length - 1) {
+    if (
+      del &&
+      this.cursor[1] === this.attemptCharacters[this.cursor[0]].length - 1 &&
+      this.cursor[2] === this.attemptCharacters[this.cursor[0]][this.cursor[1]].length - 1
+    ) {
       this.attemptCharacters[this.cursor[0]][this.cursor[1]][this.cursor[2]] = '';
     }
     if (this.cursor[2] > 0) {
@@ -185,15 +178,15 @@ export class PhraseComponent implements OnInit {
   }
 
   private async validateAttempt(characters: string[][], phrase: string): Promise<TState> {
-    if (characters.flat().includes("")) {
-      return { status: 'ERROR', errorMessages: ['The phrase is missing some characters'] }
+    if (characters.flat().includes('')) {
+      return { status: 'ERROR', errorMessages: ['The phrase is missing some characters'] };
     }
 
     const attemptPhrase = this.convertDisplayCharactersToPhrase(characters);
     if (attemptPhrase === phrase) {
       this.solved = true;
-      return { status: 'SUCCESS' };
-    };
+      return { status: 'EMPTY' };
+    }
 
     const attemptWords: string[] = [];
     const validWords = phrase.split(' ');
@@ -205,17 +198,22 @@ export class PhraseComponent implements OnInit {
     }
 
     try {
-      const result = await firstValueFrom(this.service.validateWords(attemptWords));
-      if (result.length > 0) {
-        const invalidWordErrors: string[] = [];
-        for (const word of result) {
-          invalidWordErrors.push(`${word} is not a valid word`);
-        }
-        return { status: 'ERROR', errorMessages: invalidWordErrors };
+      const result = await firstValueFrom(this.service.validateWords({ words: attemptWords }));
+
+      if (result.length === attemptWords.length) {
+        return { status: 'LOADING' };
       }
-      return { status: 'LOADING' };
-    } catch {
-      return { status: 'ERROR', errorMessages: ['There was an error validating the words'] };
+
+      const invalidWordErrors = attemptWords.filter(word => !result.includes(word)).map(word => `${word} is not a valid word`);
+
+      return { status: 'ERROR', errorMessages: invalidWordErrors };
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (err: any) {
+      return {
+        status: 'ERROR',
+        errorMessages: err.error && typeof err.error === 'string' ? [err.error] : ['There was an error saving your attempt'],
+      };
     }
   }
 
@@ -378,7 +376,7 @@ export class PhraseComponent implements OnInit {
     }
 
     if (!/^[A-Za-z]$/.test(e.key)) return;
-    
+
     this.moveCursorForward(e.key);
   }
 

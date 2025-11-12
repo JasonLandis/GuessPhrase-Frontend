@@ -13,44 +13,20 @@ export class AuthService {
   private userSubject = new BehaviorSubject<string | null>(null);
   public user$ = this.userSubject.asObservable();
 
-  constructor() {
-    const token = localStorage.getItem('accessToken');
-    if (token) {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      const now = Math.floor(Date.now() / 1000);
-
-      if (payload.exp && payload.exp > now) {
-        this.setUser(token);
-      }
-    }
-  }
-
   public login(form: TLoginSchema): Observable<string> {
-    return this.http.post<string>(`${environment.apiUrl}/auth/login`, form, {
-      withCredentials: true,
-    });
+    return this.http.post<string>(`${environment.apiUrl}/auth/login`, form);
   }
 
   public register(form: TRegisterSchema): Observable<string> {
-    return this.http.post<string>(`${environment.apiUrl}/auth/register`, form, {
-      withCredentials: true,
-    });
+    return this.http.post<string>(`${environment.apiUrl}/auth/register`, form);
   }
 
   public logout(): Observable<void> {
-    return this.http.post<void>(
-      `${environment.apiUrl}/auth/logout`,
-      {},
-      {
-        withCredentials: true,
-      }
-    );
+    return this.http.post<void>(`${environment.apiUrl}/auth/logout`, {});
   }
 
   public refresh(accessToken: string): Observable<string> {
-    return this.http.post<string>(`${environment.apiUrl}/auth/refresh`, accessToken, {
-      withCredentials: true,
-    });
+    return this.http.post<string>(`${environment.apiUrl}/auth/refresh`, accessToken);
   }
 
   public setUser(token: string): void {
