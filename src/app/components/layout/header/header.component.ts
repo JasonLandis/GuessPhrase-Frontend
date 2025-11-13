@@ -16,7 +16,6 @@ export class HeaderComponent {
 
   constructor() {
     this.authService.user$.subscribe(username => {
-      console.log(username);
       this.username = username;
     });
   }

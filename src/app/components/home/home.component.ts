@@ -5,7 +5,6 @@ import { PhraseComponent } from '../phrase/phrase.component';
 import { CalendarComponent } from '../calendar/calendar.component';
 import { HomeService } from './home.service';
 import { TGlobalPhraseSchema, TUserPhraseSchema } from '@jlandis1/guessphrase-shared';
-import { finalize } from 'rxjs';
 import { TState } from '../../models/state';
 
 @Component({
@@ -46,12 +45,12 @@ export class HomeComponent implements OnInit {
     if (this.phraseUsername) {
       this.service
         .getUserPhrase(this.date, this.phraseUsername)
-        .pipe(finalize(() => (this.state.status = 'EMPTY')))
         .subscribe({
           next: (result: TUserPhraseSchema) => {
             this.phraseSchema = result;
+            this.state.status = 'EMPTY'
           },
-          error: err => {
+          error: (err) => {
             this.state = {
               status: 'ERROR',
               errorMessages:
@@ -64,12 +63,12 @@ export class HomeComponent implements OnInit {
     } else {
       this.service
         .getGlobalPhrase(this.date)
-        .pipe(finalize(() => (this.state.status = 'EMPTY')))
         .subscribe({
           next: (result: TGlobalPhraseSchema) => {
             this.phraseSchema = result;
+            this.state.status = 'EMPTY'
           },
-          error: err => {
+          error: (err) => {
             this.state = {
               status: 'ERROR',
               errorMessages:
