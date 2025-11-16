@@ -25,7 +25,7 @@ export class RegisterComponent {
       username: new FormControl('', { nonNullable: true }),
       email: new FormControl('', { nonNullable: true }),
       password: new FormControl('', { nonNullable: true }),
-      confirmPassword: new FormControl('', { nonNullable: true }),
+      confirm_password: new FormControl('', { nonNullable: true }),
     },
     { validators: [zodValidator(registerSchema)] }
   );

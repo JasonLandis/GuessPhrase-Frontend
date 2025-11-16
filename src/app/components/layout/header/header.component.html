@@ -3,11 +3,11 @@
   <div class="links">
     @if (username) {
       <div class="dropdown">
-        <button>{{ username }}</button>
+        <a href="/stats" class="username">{{ username }}</a>
         <div class="dropdown-container">
           <div class="dropdown-content">
-            <a href="/stats">Stats</a>
-            <a href="/friends">Friends</a>
+            <a href="/stats">User Stats</a>
+            <a href="/phrasemanagement">Manage Phrases</a>
             <a href="/settings">Settings</a>
             <button (click)="logout()">Logout</button>
           </div>

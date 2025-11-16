@@ -17,9 +17,7 @@
     }
 
     .dropdown {
-      button {
-        all: unset;
-        cursor: pointer;
+      .username {
         padding: 15px 0;
       }
 
@@ -41,6 +39,8 @@
 
           a,
           button {
+            all: unset;
+            cursor: pointer;
             font-size: 13px;
             padding: 7px 15px;
 

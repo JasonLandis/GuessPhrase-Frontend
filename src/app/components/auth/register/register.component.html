@@ -18,9 +18,9 @@
       <div class="error">{{ error }}</div>
     }
   }
-  <input id="confirmPassword" type="password" placeholder="Confirm Password" formControlName="confirmPassword" />
+  <input id="confirm_password" type="password" placeholder="Confirm Password" formControlName="confirm_password" />
   @if (triedSubmit) {
-    @for (error of zodErrors?.['confirmPassword']; track $index) {
+    @for (error of zodErrors?.['confirm_password']; track $index) {
       <div class="error">{{ error }}</div>
     }
   }

@@ -4,7 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { PhraseComponent } from '../phrase/phrase.component';
 import { CalendarComponent } from '../calendar/calendar.component';
 import { HomeService } from './home.service';
-import { TGlobalPhraseSchema, TUserPhraseSchema } from '@jlandis1/guessphrase-shared';
+import { TPhraseSchema } from '@jlandis1/guessphrase-shared';
 import { TState } from '../../models/state';
 
 @Component({
@@ -20,7 +20,7 @@ export class HomeComponent implements OnInit {
   public date = '';
   public phraseUsername: string | null = null;
 
-  public phraseSchema!: TGlobalPhraseSchema | TUserPhraseSchema;
+  public phraseSchema!: TPhraseSchema;
 
   public state: TState = { status: 'LOADING' };
 
@@ -46,7 +46,7 @@ export class HomeComponent implements OnInit {
       this.service
         .getUserPhrase(this.date, this.phraseUsername)
         .subscribe({
-          next: (result: TUserPhraseSchema) => {
+          next: (result: TPhraseSchema) => {
             this.phraseSchema = result;
             this.state.status = 'EMPTY'
           },
@@ -64,7 +64,7 @@ export class HomeComponent implements OnInit {
       this.service
         .getGlobalPhrase(this.date)
         .subscribe({
-          next: (result: TGlobalPhraseSchema) => {
+          next: (result: TPhraseSchema) => {
             this.phraseSchema = result;
             this.state.status = 'EMPTY'
           },

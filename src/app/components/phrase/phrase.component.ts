@@ -1,6 +1,6 @@
 import { Component, HostListener, inject, Input, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TGlobalPhraseSchema, TUserPhraseSchema } from '@jlandis1/guessphrase-shared';
+import { TPhraseSchema } from '@jlandis1/guessphrase-shared';
 import { firstValueFrom } from 'rxjs';
 import { PhraseService } from './phrase.service';
 import { AuthService } from '../auth/auth.service';
@@ -16,7 +16,7 @@ export class PhraseComponent implements OnInit {
   private service = inject(PhraseService);
   private authService = inject(AuthService);
 
-  @Input({ required: true }) public phraseSchema!: TGlobalPhraseSchema | TUserPhraseSchema;
+  @Input({ required: true }) public phraseSchema!: TPhraseSchema;
 
   public attempts: string[] = [];
   public attemptCharacters: string[][][] = [];
