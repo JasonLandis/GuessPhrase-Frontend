@@ -14,28 +14,28 @@ export class StatsComponent implements OnInit {
   private statsService = inject(StatsService);
 
   public stats: TUserStatsCollectionSchema = {
-		phrases: {},
-		attempts: {},
-		solved_phrases: {},
-		percentage_phrases_solved: {},
-		average_attempts_for_solve: {},
-		date_data: {}
-	}
+    phrases: {},
+    attempts: {},
+    solved_phrases: {},
+    percentage_phrases_solved: {},
+    average_attempts_for_solve: {},
+    date_data: {},
+  };
 
   public friends: string[] = [];
-  public view = "TOTAL";
+  public view = 'TOTAL';
 
   public dates: string[] = [];
   public selectedDate = '';
 
   public state: TState = { status: 'LOADING' };
-  
+
   public ngOnInit(): void {
     for (let i = 363; i >= 0; i--) {
       const date = new Date();
       date.setDate(date.getDate() - i);
       this.dates.push(date.toISOString().substring(0, 10));
-    };
+    }
 
     this.statsService.getStats().subscribe({
       next: (result: TUserStatsCollectionSchema) => {
@@ -43,12 +43,12 @@ export class StatsComponent implements OnInit {
         this.stats = result;
         this.state.status = 'EMPTY';
       },
-      error: (err) => {
+      error: err => {
         this.state = {
           status: 'ERROR',
-          errorMessages: err.error && typeof err.error === 'string' ? [err.error] : ['An unknown error occured while retrieving your stats']
+          messages: err.error && typeof err.error === 'string' ? [err.error] : ['An unknown error occured while retrieving your stats'],
         };
-      }
-    })
+      },
+    });
   }
 }

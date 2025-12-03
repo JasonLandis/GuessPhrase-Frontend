@@ -1,22 +1,22 @@
 @if (solved) {
-  <div class="solved-phrase">"{{ phraseSchema.phrase }}"</div>
+  <div class="solved-phrase">{{ phraseSchema.phrase }}</div>
   <div class="solved-attempts">Attempts: {{ attempts.length }}</div>
 }
-@if (loadingAttemptsState.status === 'LOADING') {
+@if (stateLoadingAttempts.status === 'LOADING') {
   <div>Retrieving attempts...</div>
-} @else if (loadingAttemptsState.status === 'ERROR') {
-  <div class="error">{{ loadingAttemptsState.errorMessages[0] }}</div>
+} @else if (stateLoadingAttempts.status === 'ERROR') {
+  <div class="error">{{ stateLoadingAttempts.messages[0] }}</div>
 } @else {
-  @if (hintRevealed) {
+  @if (hintRevealed && !solved) {
     <div>{{ phraseSchema.hint }}</div>
   } @else if (!solved) {
     <button (click)="hintRevealed = true" class="global-button">Reveal hint</button>
   }
-  @for (characters of attemptCharacters; track $index; let a = $index) {
+  @for (attemptWords of attemptCharacters; track $index; let a = $index) {
     <div class="phrase">
-      @for (line of characters; track $index; let i = $index) {
-        <div class="line">
-          @for (char of line; track $index; let j = $index) {
+      @for (word of attemptWords; track $index; let i = $index) {
+        <div class="word">
+          @for (char of word; track $index; let j = $index) {
             <div
               [id]="`${a}${i}${j}`"
               class="tile"
@@ -39,11 +39,11 @@
   }
   @if (!solved) {
     <button (click)="submitAttempt()" class="global-button">Submit</button>
-    @if (submissionState.status === 'LOADING') {
+    @if (stateSubmission.status === 'LOADING') {
       <div class="submit-loading">Loading...</div>
-    } @else if (submissionState.status === 'ERROR') {
+    } @else if (stateSubmission.status === 'ERROR') {
       <div class="validation-errors">
-        @for (message of submissionState.errorMessages; track $index) {
+        @for (message of stateSubmission.messages; track $index) {
           <div>{{ message }}</div>
         }
       </div>
@@ -59,7 +59,6 @@
               [class.orange]="letterColorMaps[selectedColorMap][key] === 'orange'"
               [class.gray]="letterColorMaps[selectedColorMap][key] === 'gray'"
               [class.purple]="letterColorMaps[selectedColorMap][key] === 'purple'"
-              [style.background-color]="key === '⌫' ? '#777777' : ''"
               (click)="key === '⌫' ? moveCursorBack(true) : moveCursorForward(key)">
               {{ key }}
             </button>
@@ -67,10 +66,12 @@
         </div>
       }
     </div>
-    <div class="color-map-select-container">
-      <button class="global-button" (click)="changeSelectedColorMap('left')">Left</button>
-      <div>{{ selectedColorMap === 0 ? 'Phrase' : `Word ${selectedColorMap}` }}</div>
-      <button class="global-button" (click)="changeSelectedColorMap('right')">Right</button>
-    </div>
+    @if (cursor[0] > 0) {
+      <div class="color-map-select-container">
+        <button class="arrow" (click)="changeSelectedColorMap('left')">←</button>
+        <div>{{ selectedColorMap === 0 ? 'Phrase' : `Word ${selectedColorMap}` }}</div>
+        <button class="arrow" (click)="changeSelectedColorMap('right')">→</button>
+      </div>
+    }
   }
 }

@@ -1,10 +1,11 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { PhraseComponent } from '../phrase/phrase.component';
 import { CalendarComponent } from '../calendar/calendar.component';
 import { HomeService } from './home.service';
-import { TPhraseSchema } from '@jlandis1/guessphrase-shared';
+import { TPhraseSchema, dateSchema } from '@jlandis1/guessphrase-shared';
+import { returnErrorState } from '../../utils/returnerrorstate';
 import { TState } from '../../models/state';
 
 @Component({
@@ -16,6 +17,7 @@ import { TState } from '../../models/state';
 export class HomeComponent implements OnInit {
   private service = inject(HomeService);
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
 
   public date = '';
   public phraseUsername: string | null = null;
@@ -25,13 +27,15 @@ export class HomeComponent implements OnInit {
   public state: TState = { status: 'LOADING' };
 
   constructor() {
+    const today = new Date();
+    const todayString = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().split('T')[0];
     this.route.queryParamMap.subscribe(params => {
       const dateParam = params.get('date');
-      if (dateParam) {
+      if (dateParam && dateSchema.safeParse({ date: dateParam }).success && dateParam <= todayString) {
         this.date = dateParam;
       } else {
-        const today = new Date();
-        this.date = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+        this.date = todayString;
+        this.router.navigate([], { queryParams: { date: todayString } });
       }
 
       const usernameParam = params.get('username');
@@ -43,39 +47,25 @@ export class HomeComponent implements OnInit {
 
   public ngOnInit(): void {
     if (this.phraseUsername) {
-      this.service
-        .getUserPhrase(this.date, this.phraseUsername)
-        .subscribe({
-          next: (result: TPhraseSchema) => {
-            this.phraseSchema = result;
-            this.state.status = 'EMPTY'
-          },
-          error: (err) => {
-            this.state = {
-              status: 'ERROR',
-              errorMessages:
-                err.error && typeof err.error === 'string'
-                  ? [err.error]
-                  : [`An unknown error occured while fetching the phrase for ${this.date} created by ${this.phraseUsername}`],
-            };
-          },
-        });
+      this.service.getUserPhrase(this.date, this.phraseUsername).subscribe({
+        next: (result: TPhraseSchema) => {
+          this.phraseSchema = result;
+          this.state.status = 'EMPTY';
+        },
+        error: err => {
+          this.state = returnErrorState(err);
+        },
+      });
     } else {
-      this.service
-        .getGlobalPhrase(this.date)
-        .subscribe({
-          next: (result: TPhraseSchema) => {
-            this.phraseSchema = result;
-            this.state.status = 'EMPTY'
-          },
-          error: (err) => {
-            this.state = {
-              status: 'ERROR',
-              errorMessages:
-                err.error && typeof err.error === 'string' ? [err.error] : [`An unknown error occured while fetching the phrase for ${this.date}`],
-            };
-          },
-        });
+      this.service.getGlobalPhrase(this.date).subscribe({
+        next: (result: TPhraseSchema) => {
+          this.phraseSchema = result;
+          this.state.status = 'EMPTY';
+        },
+        error: err => {
+          this.state = returnErrorState(err);
+        },
+      });
     }
   }
 }

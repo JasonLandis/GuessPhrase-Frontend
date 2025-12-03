@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { TRegisterSchema, TLoginSchema } from '@jlandis1/guessphrase-shared';
+import { TRegisterSchema, TLoginSchema, TEmailSchema, TResetPasswordSchema, TTokenSchema } from '@jlandis1/guessphrase-shared';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
@@ -25,8 +25,8 @@ export class AuthService {
     return this.http.post<void>(`${environment.apiUrl}/auth/logout`, {});
   }
 
-  public refresh(accessToken: string): Observable<string> {
-    return this.http.post<string>(`${environment.apiUrl}/auth/refresh`, accessToken);
+  public refresh(): Observable<string> {
+    return this.http.post<string>(`${environment.apiUrl}/auth/refresh`, {});
   }
 
   public setUser(token: string): void {
@@ -38,5 +38,25 @@ export class AuthService {
   public removeUser(): void {
     localStorage.removeItem('accessToken');
     this.userSubject.next(null);
+  }
+
+  public sendEmailVerification(): Observable<void> {
+    return this.http.post<void>(`${environment.apiUrl}/auth/send-email-verification`, {});
+  }
+
+  public verifyEmail(body: TTokenSchema): Observable<void> {
+    return this.http.post<void>(`${environment.apiUrl}/auth/verify-email`, body);
+  }
+
+  public sendResetPassword(form: TEmailSchema): Observable<void> {
+    return this.http.post<void>(`${environment.apiUrl}/auth/send-reset-password`, form);
+  }
+
+  public resetPassword(form: TResetPasswordSchema): Observable<void> {
+    return this.http.post<void>(`${environment.apiUrl}/auth/reset-password`, form);
+  }
+
+  public isAuthenticated(): boolean {
+    return this.userSubject.value !== null;
   }
 }

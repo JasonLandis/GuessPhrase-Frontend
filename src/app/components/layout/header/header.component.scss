@@ -30,7 +30,7 @@
         position: absolute;
         top: 55px;
         right: 20px;
-        background: rgb(58, 58, 58);
+        background: var(--accent-one-color);
         border-radius: 8px;
 
         .dropdown-content {
@@ -45,7 +45,7 @@
             padding: 7px 15px;
 
             &:hover {
-              background-color: rgb(87, 87, 87);
+              background-color: var(--accent-three-color);
             }
 
             &:first-child {

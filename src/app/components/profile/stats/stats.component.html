@@ -1,48 +1,44 @@
 <div class="title">Stats</div>
 @if (state.status === 'LOADING') {
-    <div>Loading...</div>
+  <div>Loading...</div>
 } @else if (state.status === 'ERROR') {
-    <div>{{ state.errorMessages[0] }}</div>
+  <div>{{ state.messages[0] }}</div>
 } @else {
-    <div class="top-bar">
-        <select [(ngModel)]="view">
-            <option value="TOTAL">Total</option>
-            <option value="GLOBAL">Global</option>
-            @for (friend of friends; track $index) {
-                <option [value]="friend">{{ friend.substring(2) }}</option>
-            }
-        </select>
-        <div>Phrases solved: {{ stats.solved_phrases[view] }} / {{ stats.phrases[view] }} - {{ stats.percentage_phrases_solved[view] }}%</div>
-        <div>Attempts: {{ stats.attempts[view] }}</div>
-        <div>Average attempts for solve: {{ stats.average_attempts_for_solve[view] }}</div>
-    </div>
-    <div class="date-chart">
-        @for (date of dates; track $index) {
-            <button 
-                class="box" 
-                (click)="selectedDate = date" 
-                [class.none]="!stats.date_data[view][date]"
-            >
-                @if (stats.date_data[view][date]) {
-                    @if (stats.date_data[view][date].complete) {
-                        <div class="check">✓</div>
-                    } @else {
-                        <div class="dot">•</div>
-                    }
-                }
-            </button>
+  <div class="top-bar">
+    <select [(ngModel)]="view">
+      <option value="TOTAL">Total</option>
+      <option value="GLOBAL">Global</option>
+      @for (friend of friends; track $index) {
+        <option [value]="friend">{{ friend.substring(2) }}</option>
+      }
+    </select>
+    <div>Phrases solved: {{ stats.solved_phrases[view] }} / {{ stats.phrases[view] }} - {{ stats.percentage_phrases_solved[view] }}%</div>
+    <div>Attempts: {{ stats.attempts[view] }}</div>
+    <div>Average attempts for solve: {{ stats.average_attempts_for_solve[view] }}</div>
+  </div>
+  <div class="date-chart">
+    @for (date of dates; track $index) {
+      <button class="box" (click)="selectedDate = date" [class.none]="!stats.date_data[view][date]">
+        @if (stats.date_data[view][date]) {
+          @if (stats.date_data[view][date].complete) {
+            <div class="check">✓</div>
+          } @else {
+            <div class="dot">•</div>
+          }
         }
-    </div>
-    <div class="date-title">{{ selectedDate }}</div>
-    @if (selectedDate !== '' && stats.date_data[view][selectedDate]) {
-        <div class="date-data">
-            @for (data of stats.date_data[view][selectedDate].data; track $index) {
-                <div class="date-data-row">
-                    <div>{{ data.creator ?? 'Global' }}: {{ data.solved ? `Solved - ${data.phrase}` : 'Unsolved' }}</div>
-                    <div>Attempts: {{ data.attempts }}</div>
-                    <a [href]="`/?date=${data.date}${data.creator ? '&username=' + data.creator : ''}`">View</a>
-                </div>
-            }
-        </div>
+      </button>
     }
+  </div>
+  <div class="date-title">{{ selectedDate }}</div>
+  @if (selectedDate !== '' && stats.date_data[view][selectedDate]) {
+    <div class="date-data">
+      @for (data of stats.date_data[view][selectedDate].data; track $index) {
+        <div class="date-data-row">
+          <div>{{ data.creator ?? 'Global' }}: {{ data.solved ? `Solved - ${data.phrase}` : 'Unsolved' }}</div>
+          <div>Attempts: {{ data.attempts }}</div>
+          <a [href]="`/?date=${data.date}${data.creator ? '&username=' + data.creator : ''}`">View</a>
+        </div>
+      }
+    </div>
+  }
 }

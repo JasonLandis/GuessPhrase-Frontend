@@ -1,33 +1,98 @@
 :root {
-  --error-color: rgb(255, 160, 160);
+  --background-color: rgb(50, 50, 55);
+  --font-color: rgb(255, 255, 255);
+  --accent-one-color: rgb(65, 65, 70);
+  --accent-two-color: rgb(70, 70, 75);
+  --accent-three-color: rgb(75, 75, 80);
+  --accent-four-color: rgb(80, 80, 85);
+  --accent-five-color: rgb(90, 90, 95);
+  --font-error-color: rgb(255, 160, 160);
+  --font-success-color: rgb(139, 214, 124);
+  --green-color: rgb(80, 122, 71);
+  --yellow-color: rgb(168, 173, 93);
+  --orange-color: rgb(141, 112, 82);
+  --purple-color: rgb(110, 77, 138);
 }
 
 body {
   height: 100%;
   margin: 0;
-  color: white;
-  background-color: #272727;
+  color: var(--font-color);
+  background-color: var(--background-color);
   font-family: 'Roboto Slab';
 }
 
 a {
-  color: white;
+  color: var(--font-color);
   text-decoration: none;
 }
 
 .global-button {
+  all: unset;
+  text-align: center;
   cursor: pointer;
-  outline: none;
-  padding: 8px;
+  padding: 8px 12px;
   border-radius: 5px;
-  border: none;
+  background-color: var(--accent-one-color);
+  font-size: 14px;
+
+  &:not(:disabled):hover {
+    background-color: var(--accent-two-color);
+  }
+
+  &:not(:disabled):active {
+    background-color: var(--accent-three-color);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.global-input {
+  all: unset;
+  border: 2px solid var(--accent-one-color);
+  padding: 8px;
+  width: calc(100% - 20px);
+  border-radius: 5px;
   font-family: 'Roboto Slab';
+  font-size: 14px;
+
+  &:focus {
+    border-color: var(--accent-five-color);
+  }
+}
+
+select {
+  appearance: base-select;
+  background-color: var(--accent-one-color);
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 5px 10px;
+  margin: -10px 0 18px 0;
 
   &:hover {
-    background-color: rgb(224, 255, 214);
+    background-color: var(--accent-two-color);
   }
 
   &:active {
-    background-color: rgb(209, 255, 194);
+    background-color: var(--accent-three-color);
+  }
+}
+
+::picker(select) {
+  appearance: base-select;
+  margin-top: 2px;
+  color: var(--font-color);
+  background-color: var(--accent-one-color);
+  border: none;
+  border-radius: 5px;
+}
+
+option {
+  padding: 6px;
+  &:hover {
+    background-color: var(--accent-five-color);
   }
 }

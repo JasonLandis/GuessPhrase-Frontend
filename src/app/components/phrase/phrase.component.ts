@@ -3,8 +3,10 @@ import { CommonModule } from '@angular/common';
 import { TPhraseSchema } from '@jlandis1/guessphrase-shared';
 import { firstValueFrom } from 'rxjs';
 import { PhraseService } from './phrase.service';
+import { CalendarService } from '../calendar/calendar.service';
 import { AuthService } from '../auth/auth.service';
 import { TState } from '../../models/state';
+import { returnErrorState } from '../../utils/returnerrorstate';
 
 @Component({
   selector: 'app-phrase',
@@ -15,23 +17,24 @@ import { TState } from '../../models/state';
 export class PhraseComponent implements OnInit {
   private service = inject(PhraseService);
   private authService = inject(AuthService);
+  private calendarService = inject(CalendarService);
 
   @Input({ required: true }) public phraseSchema!: TPhraseSchema;
 
-  public attempts: string[] = [];
-  public attemptCharacters: string[][][] = [];
-  public attemptAccuracyMaps: string[][][] = [];
-  public cursor: [number, number, number] = [0, 0, 0]; // attempt, line, character; 0 indexed
+  public attempts: string[] = []; // ['test one', 'test two']
+  public attemptCharacters: string[][][] = []; // [[['t', 'e', 's', 't'], ['o', 'n', 'e']], [['t', 'e', 's', 't'], ['t', 'w', 'o']]]
+  public attemptAccuracyMaps: string[][][] = []; // [[['green'], ['yellow']], [['orange'], ['green']]]
+  public cursor: [number, number, number] = [0, 0, 0]; // attempt, word, character
 
   public letterColorMaps: Record<string, string>[] = [{}];
-  public selectedColorMap = 0;
+  public selectedColorMap = 1;
 
-  public username: string | null = null;
+  public isAuthenticated = false;
   public hintRevealed = false;
   public solved = false;
 
-  public loadingAttemptsState: TState = { status: 'LOADING' };
-  public submissionState: TState = { status: 'EMPTY' };
+  public stateLoadingAttempts: TState = { status: 'LOADING' };
+  public stateSubmission: TState = { status: 'EMPTY' };
 
   public keyboard: string[][] = [
     ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
@@ -39,19 +42,15 @@ export class PhraseComponent implements OnInit {
     ['Z', 'X', 'C', 'V', 'B', 'N', 'M', '⌫'],
   ];
 
-  private CHARS_PER_LINE_LIMIT = 10;
-
   constructor() {
-    this.authService.user$.subscribe(username => {
-      this.username = username;
-    });
+    this.isAuthenticated = this.authService.isAuthenticated();
   }
 
   public ngOnInit(): void {
     for (let i = 0; i < this.phraseSchema.phrase.split(' ').length; i++) {
       this.letterColorMaps.push({});
     }
-    if (this.username) {
+    if (this.isAuthenticated) {
       this.service.getPhraseAttempts(this.phraseSchema.phrase_id).subscribe({
         next: (result: string[]) => {
           this.attempts = result;
@@ -72,44 +71,34 @@ export class PhraseComponent implements OnInit {
             this.attemptCharacters.push(this.convertPhraseToDisplayCharacters(this.phraseSchema.phrase, true));
             this.cursor[0] = this.attempts.length - 1;
           }
-          this.loadingAttemptsState = { status: 'EMPTY' };
+          this.stateLoadingAttempts.status = 'EMPTY';
         },
         error: err => {
-          this.attempts.push('');
-          this.attemptCharacters.push(this.convertPhraseToDisplayCharacters(this.phraseSchema.phrase, true));
-          this.loadingAttemptsState = { status: 'ERROR', errorMessages: [err] };
-          this.loadingAttemptsState = {
-            status: 'ERROR',
-            errorMessages:
-              err.error && typeof err.error === 'string' ? [err.error] : ['An unknown error occured while retrieving your previous attempts'],
-          };
+          this.stateLoadingAttempts = returnErrorState(err);
         },
       });
     } else {
       this.attempts.push('');
       this.attemptCharacters.push(this.convertPhraseToDisplayCharacters(this.phraseSchema.phrase, true));
-      this.loadingAttemptsState = { status: 'EMPTY' };
+      this.stateLoadingAttempts.status = 'EMPTY';
     }
   }
 
   public async submitAttempt(): Promise<void> {
-    this.submissionState.status = 'LOADING';
-    this.submissionState = await this.validateAttempt(this.attemptCharacters[this.cursor[0]], this.phraseSchema.phrase);
-    if (this.submissionState.status === 'ERROR') {
+    this.stateSubmission.status = 'LOADING';
+    this.stateSubmission = await this.validateAttempt(this.attemptCharacters[this.cursor[0]], this.phraseSchema.phrase);
+    if (this.stateSubmission.status === 'ERROR') {
       return;
     }
 
-    this.submissionState = { status: 'EMPTY' };
+    this.stateSubmission = { status: 'EMPTY' };
 
     this.attempts[this.cursor[0]] = this.convertDisplayCharactersToPhrase(this.attemptCharacters[this.cursor[0]]);
 
-    if (this.username) {
+    if (this.isAuthenticated) {
       this.service.submitAttempt({ phrase_id: this.phraseSchema.phrase_id, phrase: this.attempts[this.cursor[0]] }).subscribe({
         error: err => {
-          this.submissionState = {
-            status: 'ERROR',
-            errorMessages: err.error && typeof err.error === 'string' ? [err.error] : ['There was an error saving your attempt'],
-          };
+          this.stateSubmission = returnErrorState(err);
         },
       });
     }
@@ -118,14 +107,17 @@ export class PhraseComponent implements OnInit {
 
     if (this.attempts[this.cursor[0]] === this.phraseSchema.phrase) {
       this.solved = true;
+      this.calendarService.setDateAsSolved(this.phraseSchema.date);
       return;
     }
 
     this.attempts.push('');
     this.attemptCharacters.push(this.convertPhraseToDisplayCharacters(this.phraseSchema.phrase, true));
+
     this.cursor[0]++;
     this.cursor[1] = 0;
     this.cursor[2] = 0;
+    this.selectedColorMap = 1;
   }
 
   public moveCursorBack(del: boolean): void {
@@ -138,27 +130,23 @@ export class PhraseComponent implements OnInit {
     }
     if (this.cursor[2] > 0) {
       this.cursor[2]--;
-      if (this.attemptCharacters[this.cursor[0]][this.cursor[1]][this.cursor[2]] === ' ') {
-        this.cursor[2]--;
-      }
     } else if (this.cursor[1] > 0) {
       this.cursor[1]--;
       this.cursor[2] = this.attemptCharacters[this.cursor[0]][this.cursor[1]].length - 1;
     }
     if (del) this.attemptCharacters[this.cursor[0]][this.cursor[1]][this.cursor[2]] = '';
+    this.selectedColorMap = this.cursor[1] + 1;
   }
 
   public moveCursorForward(key?: string): void {
     if (key) this.attemptCharacters[this.cursor[0]][this.cursor[1]][this.cursor[2]] = key;
     if (this.cursor[2] < this.attemptCharacters[this.cursor[0]][this.cursor[1]].length - 1) {
       this.cursor[2]++;
-      if (this.attemptCharacters[this.cursor[0]][this.cursor[1]][this.cursor[2]] === ' ') {
-        this.cursor[2]++;
-      }
     } else if (this.cursor[1] < this.attemptCharacters[this.cursor[0]].length - 1) {
       this.cursor[1]++;
       this.cursor[2] = 0;
     }
+    this.selectedColorMap = this.cursor[1] + 1;
   }
 
   public changeSelectedColorMap(direction: 'left' | 'right'): void {
@@ -179,7 +167,7 @@ export class PhraseComponent implements OnInit {
 
   private async validateAttempt(characters: string[][], phrase: string): Promise<TState> {
     if (characters.flat().includes('')) {
-      return { status: 'ERROR', errorMessages: ['The phrase is missing some characters'] };
+      return { status: 'ERROR', messages: ['The phrase is missing some characters'] };
     }
 
     const attemptPhrase = this.convertDisplayCharactersToPhrase(characters);
@@ -206,13 +194,14 @@ export class PhraseComponent implements OnInit {
 
       const invalidWordErrors = attemptWords.filter(word => !result.includes(word)).map(word => `${word} is not a valid word`);
 
-      return { status: 'ERROR', errorMessages: invalidWordErrors };
+      return { status: 'ERROR', messages: invalidWordErrors };
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       return {
         status: 'ERROR',
-        errorMessages: err.error && typeof err.error === 'string' ? [err.error] : ['There was an error saving your attempt'],
+        messages:
+          err.error && typeof err.error === 'object' && err.error.type === 'GuessPhraseError' ? [err.error.message] : ['An unknown error occured'],
       };
     }
   }
@@ -294,47 +283,23 @@ export class PhraseComponent implements OnInit {
       return false;
     }
 
-    const charactersAccuracyMap: string[][] = [wordAccuracyMap[0]];
-    let line = 0;
-    for (let i = 1; i < wordAccuracyMap.length; i++) {
-      if (charactersAccuracyMap[charactersAccuracyMap.length - 1].length + 1 + wordAccuracyMap[i].length <= this.CHARS_PER_LINE_LIMIT) {
-        charactersAccuracyMap[line].push(' ');
-        for (let j = 0; j < wordAccuracyMap[i].length; j++) {
-          charactersAccuracyMap[line].push(wordAccuracyMap[i][j]);
-        }
-      } else {
-        line++;
-        charactersAccuracyMap.push([]);
-        for (let j = 0; j < wordAccuracyMap[i].length; j++) {
-          charactersAccuracyMap[line].push(wordAccuracyMap[i][j]);
-        }
-      }
-    }
-
-    return charactersAccuracyMap;
+    return wordAccuracyMap;
   }
 
   private convertPhraseToDisplayCharacters(phrase: string, clear: boolean): string[][] {
-    const result: string[][] = [[]];
+    const result: string[][] = [];
     const words: string[] = phrase.split(' ');
-    for (let i = 0; i < words[0].length; i++) {
-      result[0].push(clear ? '' : words[0][i]);
-    }
+    for (let i = 0; i < words.length; i++) {
+      const chars: string[] = [];
+      for (let j = 0; j < words[i].length; j++) {
+        if (this.attemptAccuracyMaps.length > 0 && this.attemptAccuracyMaps[this.attemptAccuracyMaps.length - 1][i][j] === 'green') {
+          chars.push(words[i][j]);
+          continue;
+        }
 
-    let line = 0;
-    for (const word of words.slice(1)) {
-      if (result[line].length + 1 + word.length <= this.CHARS_PER_LINE_LIMIT) {
-        result[line].push(' ');
-        for (let i = 0; i < word.length; i++) {
-          result[line].push(clear ? '' : word[i]);
-        }
-      } else {
-        line++;
-        result.push([]);
-        for (let i = 0; i < word.length; i++) {
-          result[line].push(clear ? '' : word[i]);
-        }
+        chars.push(clear ? '' : words[i][j]);
       }
+      result.push(chars);
     }
 
     return result;
@@ -354,7 +319,7 @@ export class PhraseComponent implements OnInit {
 
   @HostListener('window:keydown', ['$event'])
   handleKey(e: KeyboardEvent): void {
-    if (this.loadingAttemptsState.status === 'LOADING' || this.submissionState.status === 'LOADING' || this.solved) return;
+    if (this.stateLoadingAttempts.status === 'LOADING' || this.stateSubmission.status === 'LOADING' || this.solved) return;
 
     if (e.key === 'Backspace' || e.key === 'ArrowLeft') {
       this.moveCursorBack(e.key === 'Backspace' ? true : false);
@@ -385,6 +350,8 @@ export class PhraseComponent implements OnInit {
     if ((e.target as HTMLDivElement).classList.contains('letter')) {
       this.cursor[1] = +(e.target as HTMLDivElement).id[1];
       this.cursor[2] = +(e.target as HTMLDivElement).id[2];
+
+      this.selectedColorMap = this.cursor[1] + 1;
     }
   }
 }

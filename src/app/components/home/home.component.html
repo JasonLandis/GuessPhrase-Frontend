@@ -1,7 +1,7 @@
 @if (state.status === 'LOADING') {
   <div>Loading...</div>
 } @else if (state.status === 'ERROR') {
-  <div class="error">{{ state.errorMessages[0] }}</div>
+  <div class="error">{{ state.messages[0] }}</div>
 } @else {
   <app-calendar [date]="date" [phraseUsername]="phraseUsername"></app-calendar>
   <app-phrase [phraseSchema]="phraseSchema"></app-phrase>

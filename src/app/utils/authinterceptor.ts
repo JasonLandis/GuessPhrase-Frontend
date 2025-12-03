@@ -17,7 +17,7 @@ export function authInterceptor(req: HttpRequest<unknown>, next: HttpHandlerFn) 
   const now = Math.floor(Date.now() / 1000);
 
   if (payload.exp && payload.exp < now) {
-    return authService.refresh(token).pipe(
+    return authService.refresh().pipe(
       switchMap((newToken: string) => {
         authService.setUser(newToken);
         const newReq = req.clone({
@@ -32,6 +32,6 @@ export function authInterceptor(req: HttpRequest<unknown>, next: HttpHandlerFn) 
   const newReq = req.clone({
     headers: req.headers.set('Authorization', `Bearer ${token}`),
   });
-  
+
   return next(newReq);
 }

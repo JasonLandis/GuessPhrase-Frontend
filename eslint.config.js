@@ -30,6 +30,8 @@ module.exports = config(
       ...__configs.templateRecommended,
       ...__configs.templateAccessibility,
     ],
-    rules: {},
+    rules: {
+      "@angular-eslint/template/elements-content": "off"
+    },
   }
 );

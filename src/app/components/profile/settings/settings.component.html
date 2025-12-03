@@ -1,1 +1,10 @@
-<div>Settings</div>
+<div class="title">Account Settings</div>
+<div class="options">
+  <div>
+    Verify your email:
+    <button class="global-button" (click)="sendEmailVerification()" [disabled]="state.status === 'LOADING'">Send email verification</button>
+  </div>
+  @if (state.status === 'ERROR') {
+    <div>{{ state.messages[0] }}</div>
+  }
+</div>

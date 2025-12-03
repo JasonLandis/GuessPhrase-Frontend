@@ -7,32 +7,34 @@
 }
 
 .solved-phrase {
-  font-size: 25px;
-  color: rgb(148, 221, 124);
+  font-size: 28px;
+  color: var(--font-success-color);
   margin-top: 10px;
   margin-bottom: 5px;
   font-style: italic;
 }
 
 .solved-attempts {
-  font-size: 17px;
+  font-size: 16px;
   margin-bottom: 20px;
 }
 
 .error {
-  color: var(--error-color);
+  color: var(--font-error-color);
 }
 
 .phrase {
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
   margin: 30px;
+  width: 800px;
 
-  .line {
+  .word {
     font-size: 18px;
     display: flex;
-    margin: 10px;
+    margin: 10px 35px;
+    border-radius: 5px;
 
     .tile {
       width: 50px;
@@ -42,27 +44,28 @@
     }
 
     .letter {
-      background-color: rgb(70, 70, 70);
+      background-color: var(--accent-one-color);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 25px;
+      outline: 3px solid var(--accent-five-color);
 
       &:hover {
-        background-color: rgb(85, 85, 85);
+        background-color: var(--accent-two-color);
       }
 
       &:active {
-        background-color: rgb(95, 95, 95);
+        background-color: var(--accent-three-color);
       }
     }
 
     .active {
-      background-color: rgb(95, 95, 95);
+      background-color: var(--accent-four-color);
 
       &:hover {
-        background-color: rgb(95, 95, 95);
+        background-color: var(--accent-four-color);
       }
     }
 
@@ -75,7 +78,7 @@
 .break {
   width: 100%;
   height: 5px;
-  background-color: rgb(95, 95, 95);
+  background-color: var(--accent-five-color);
   border-radius: 5px;
 }
 
@@ -91,7 +94,7 @@
     margin: 5px;
 
     .key {
-      background-color: rgb(75, 75, 75);
+      background-color: var(--accent-two-color);
       border: none;
       color: white;
       outline: none;
@@ -123,28 +126,30 @@
 
 .validation-errors {
   margin-top: 30px;
-  color: var(--error-color);
+  color: var(--font-error-color);
   font-size: 18px;
+  text-align: center;
 }
 
 .green {
-  background-color: rgb(52, 102, 52) !important;
+  background-color: var(--green-color) !important;
 }
 
 .yellow {
-  background-color: rgb(146, 145, 85) !important;
+  background-color: var(--yellow-color) !important;
 }
 
 .orange {
-  background-color: rgb(114, 87, 64) !important;
+  background-color: var(--orange-color) !important;
 }
 
 .gray {
-  background-color: rgb(49, 49, 49) !important;
+  background-color: var(--accent-one-color) !important;
+  opacity: 0.4 !important;
 }
 
 .purple {
-  background-color: rgb(106, 63, 141) !important;
+  background-color: var(--purple-color) !important;
 }
 
 .color-map-select-container {
@@ -153,5 +158,16 @@
 
   div {
     margin-inline: 20px;
+  }
+
+  .arrow {
+    all: unset;
+    font-size: 30px;
+    cursor: pointer;
+    padding: 0 12px;
+
+    &:hover {
+      opacity: 0.5;
+    }
   }
 }
