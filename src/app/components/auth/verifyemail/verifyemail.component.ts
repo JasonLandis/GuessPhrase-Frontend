@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TTokenSchema } from '@jlandis1/guessphrase-shared';
 import { AuthService } from '../auth.service';
 import { returnErrorState } from '../../../utils/returnerrorstate';
@@ -9,29 +9,29 @@ import { TState } from '../../../models/state';
   selector: 'app-verifyemail',
   imports: [],
   templateUrl: './verifyemail.component.html',
-  styleUrl: '../auth.components.scss',
+  styleUrl: './verifyemail.component.scss',
 })
 export class VerifyEmailComponent implements OnInit {
   private authService = inject(AuthService);
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
 
   public state: TState = { status: 'LOADING' };
   private body: TTokenSchema = {
     token: '',
   };
 
-  constructor() {
-    this.route.queryParamMap.subscribe(params => {
-      const tokenParam = params.get('token');
-      if (tokenParam) {
-        this.body.token = tokenParam;
-      }
-    });
-  }
-
   public ngOnInit(): void {
+    const token = this.route.snapshot.queryParamMap.get('token');
+
+    if (!token) {
+      this.router.navigate(['/']);
+      return;
+    }
+
     this.authService.verifyEmail(this.body).subscribe({
-      next: () => {
+      next: result => {
+        this.authService.setUser(result);
         this.state = { status: 'SUCCESS', messages: ['Your email has been verified! You can leave this screen'] };
       },
       error: err => {

@@ -1,1 +1,290 @@
-<div>Phrase Management</div>
+@if (statePage.status === 'LOADING') {
+  <div>Loading...</div>
+} @else if (statePage.status === 'ERROR') {
+  <div class="error">{{ statePage.messages[0] }}</div>
+} @else {
+  <div class="top-bar">
+    <div class="section-one">
+      <select [(ngModel)]="view">
+        <option value="TOTAL">Total</option>
+        @if (friends.length > 0) {
+          <div class="line"></div>
+        }
+        @for (friend of friends; track $index) {
+          <option [value]="`U-${friend}`">{{ friend }}</option>
+        }
+      </select>
+    </div>
+    <div class="separator"></div>
+    <div class="section-two">
+      <div>
+        <div class="label">Phrases Created</div>
+        @if (managementData.phrases[view]) {
+          <div class="stat">{{ managementData.phrases[view] }}</div>
+        } @else {
+          <div class="stat">0</div>
+        }
+      </div>
+    </div>
+  </div>
+  @if (displayLargeCalendar) {
+    <div class="date-chart-section">
+      <div class="header">
+        <select [(ngModel)]="selectedYear">
+          @for (year of applicableYears; track $index) {
+            <option [value]="year">{{ year }}</option>
+          }
+        </select>
+        <div class="months">
+          @for (month of monthPrefixes; track $index) {
+            <div>{{ month }}</div>
+          }
+        </div>
+      </div>
+      <div class="body">
+        <div class="weekdays">
+          @for (weekday of weekdays; track $index) {
+            <div>{{ weekday }}</div>
+          }
+        </div>
+        <div class="date-chart">
+          @for (date of dates; track $index; let i = $index) {
+            <button
+              class="box"
+              (click)="selectedDate = date"
+              [attr.data-tip]="tooltips[date]"
+              [class.none]="(managementData.date_data[view] && !managementData.date_data[view][date]) || !managementData.date_data[view]"
+              [class.old-phrase]="managementData.date_data[view] && managementData.date_data[view][date] && date <= todayDate"
+              [class.upcoming]="date > todayDate"
+              [class.upcoming-phrase]="managementData.date_data[view] && managementData.date_data[view][date] && date > todayDate"
+              [class.active]="selectedDate === date"
+              [style.grid-row]="i === 0 ? firstDayIndex + 1 : null"></button>
+          }
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="calendar">
+      <div class="header">
+        <button
+          class="arrow"
+          (click)="navigateLeft()"
+          [disabled]="selectedYear === +earliestDate.substring(0, 4) && selectedMonthIndex === +earliestDate.substring(5, 7) - 1">
+          ←
+        </button>
+        <div class="month">{{ months[selectedMonthIndex] }} {{ selectedYear }}</div>
+        <button class="arrow" (click)="navigateRight()" [disabled]="selectedYear === today.getFullYear() && selectedMonthIndex === today.getMonth()">
+          →
+        </button>
+      </div>
+      <div class="weekday-letters">
+        @for (letter of weekdayLetters; track $index) {
+          <div>{{ letter }}</div>
+        }
+      </div>
+      <div class="grid">
+        @for (date of calendarDates; track $index) {
+          <button
+            (click)="selectedDate = date"
+            [class.no-phrase]="
+              (managementData.date_data[view] && !managementData.date_data[view][date]) || (!managementData.date_data[view] && date < todayDate)
+            "
+            [class.old-phrase]="managementData.date_data[view] && managementData.date_data[view][date] && date <= todayDate"
+            [class.upcoming]="date > todayDate"
+            [class.upcoming-phrase]="managementData.date_data[view] && managementData.date_data[view][date] && date > todayDate"
+            [class.active]="selectedDate === date"
+            [class.inactive]="date === ''">
+            <div class="number">{{ date[8] === '0' ? date.substring(9, 11) : date.substring(8, 11) }}</div>
+          </button>
+        }
+      </div>
+    </div>
+  }
+  <div class="date-title">{{ tooltips[selectedDate] }}</div>
+  @if (selectedDate > todayDate) {
+    <div class="table">
+      @if (view === 'TOTAL') {
+        @if (friends.length > 0) {
+          @for (friend of friends; track $index) {
+            @if (managementData.date_data[`U-${friend}`] && managementData.date_data[`U-${friend}`][selectedDate]) {
+              <div class="row">
+                <div>{{ managementData.date_data[`U-${friend}`][selectedDate][0].to_user }}</div>
+                <div class="table-separator"></div>
+                <div class="phrase">{{ managementData.date_data[`U-${friend}`][selectedDate][0].phrase }}</div>
+                <div class="table-separator"></div>
+                @if (managementData.date_data[`U-${friend}`][selectedDate][0].hint) {
+                  <div class="italic">{{ managementData.date_data[`U-${friend}`][selectedDate][0].hint }}</div>
+                  <div class="table-separator"></div>
+                }
+                <div class="flex-buttons">
+                  <button
+                    class="global-button update-button"
+                    (click)="prepareData(managementData.date_data[`U-${friend}`][selectedDate][0], 'UPDATE')">
+                    Update
+                  </button>
+                  <button
+                    class="global-button global-delete"
+                    (click)="prepareData(managementData.date_data[`U-${friend}`][selectedDate][0], 'DELETE')">
+                    Delete
+                  </button>
+                </div>
+              </div>
+            } @else {
+              <div class="row">
+                <div>{{ friend }}</div>
+                <div class="table-separator"></div>
+                <button class="global-button create-button" (click)="prepareData({ phrase_id: 0, phrase: '', to_user: friend }, 'CREATE')">
+                  Create Phrase
+                </button>
+              </div>
+            }
+          }
+        } @else {
+          <div class="no-phrases">
+            You have no friends to create phrases for. Add friends
+            <a [routerLink]="['/friends']">here</a>
+            to create phrases for them!
+          </div>
+        }
+      } @else {
+        @if (managementData.date_data[view] && managementData.date_data[view][selectedDate]) {
+          <div class="row">
+            <div>{{ managementData.date_data[view][selectedDate][0].to_user }}</div>
+            <div class="table-separator"></div>
+            <div class="phrase">{{ managementData.date_data[view][selectedDate][0].phrase }}</div>
+            <div class="table-separator"></div>
+            @if (managementData.date_data[view][selectedDate][0].hint) {
+              <div class="italic">{{ managementData.date_data[view][selectedDate][0].hint }}</div>
+              <div class="table-separator"></div>
+            }
+            <div class="flex-buttons">
+              <button class="global-button update-button" (click)="prepareData(managementData.date_data[view][selectedDate][0], 'UPDATE')">
+                Update
+              </button>
+              <button class="global-button global-delete" (click)="prepareData(managementData.date_data[view][selectedDate][0], 'DELETE')">
+                Delete
+              </button>
+            </div>
+          </div>
+        } @else {
+          <div class="row">
+            <div>{{ view.substring(2) }}</div>
+            <div class="table-separator"></div>
+            <button class="global-button create-button" (click)="prepareData({ phrase_id: 0, phrase: '', to_user: view.substring(2) }, 'CREATE')">
+              Create Phrase
+            </button>
+          </div>
+        }
+      }
+    </div>
+  } @else if (managementData.date_data[view] && managementData.date_data[view][selectedDate]) {
+    <div class="table">
+      @for (data of managementData.date_data[view][selectedDate]; track $index) {
+        <div class="row">
+          <div>{{ data.to_user }}</div>
+          <div class="table-separator"></div>
+          <div class="phrase">{{ data.phrase }}</div>
+          <div class="table-separator"></div>
+          @if (managementData.date_data[view][selectedDate][0].hint) {
+            <div class="italic">{{ managementData.date_data[view][selectedDate][0].hint }}</div>
+            <div class="table-separator"></div>
+          }
+          <div>
+            @if (selectedDate > todayDate) {
+              <button class="global-button update-button" (click)="prepareData(data, 'UPDATE')">Update</button>
+            }
+            <button class="global-button global-delete" (click)="prepareData(data, 'DELETE')">Delete</button>
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="no-phrases">You did not create any phrases {{ this.view !== 'TOTAL' ? `for ${this.view.substring(2)}` : '' }} for this date</div>
+  }
+}
+
+@if (this.createPhraseModalOpen) {
+  <button class="global-modal-overlay" (click)="clearData('CREATE')"></button>
+  <div class="global-modal">
+    <form [formGroup]="createForm" (ngSubmit)="createPhrase()">
+      <div class="title">Create Phrase</div>
+      <div class="description">{{ tooltips[selectedDate] }} for {{ createForm.value.to_user }}</div>
+      <input id="phrase" type="text" placeholder="Phrase" formControlName="phrase" class="global-input" />
+      @if (triedCreate) {
+        @for (error of zodErrorsCreate?.['phrase']; track $index) {
+          <div class="form-error">{{ error }}</div>
+        }
+      }
+      <input id="hint" type="text" placeholder="Hint (optional)" formControlName="hint" class="global-input" />
+      @if (triedCreate) {
+        @for (error of zodErrorsCreate?.['hint']; track $index) {
+          <div class="form-error">{{ error }}</div>
+        }
+      }
+      <button type="submit" class="global-button submit-button" [disabled]="stateCreate.status === 'LOADING'">Create</button>
+      @if (stateCreate.status === 'LOADING') {
+        <div class="loading">Loading...</div>
+      } @else if (stateCreate.status === 'ERROR') {
+        <div class="server-error">{{ stateCreate.messages[0] }}</div>
+      }
+    </form>
+  </div>
+}
+
+@if (this.updatePhraseModalOpen) {
+  <button class="global-modal-overlay" (click)="clearData('UPDATE')"></button>
+  <div class="global-modal">
+    <form [formGroup]="updateForm" (ngSubmit)="updatePhrase()">
+      <div class="title">Update Phrase</div>
+      <div class="description">{{ tooltips[selectedDate] }} for {{ updateUser }}</div>
+      <input id="phrase" type="text" placeholder="Phrase" formControlName="phrase" class="global-input" [value]="updateForm.value.phrase" />
+      @if (triedUpdate) {
+        @for (error of zodErrorsUpdate?.['phrase']; track $index) {
+          <div class="form-error">{{ error }}</div>
+        }
+      }
+      <input id="hint" type="text" placeholder="Hint (optional)" formControlName="hint" class="global-input" />
+      @if (triedUpdate) {
+        @for (error of zodErrorsUpdate?.['hint']; track $index) {
+          <div class="form-error">{{ error }}</div>
+        }
+      }
+      <button type="submit" class="global-button submit-button" [disabled]="stateUpdate.status === 'LOADING'">Update</button>
+      @if (stateUpdate.status === 'LOADING') {
+        <div class="loading">Loading...</div>
+      } @else if (stateUpdate.status === 'ERROR') {
+        <div class="server-error">{{ stateUpdate.messages[0] }}</div>
+      }
+    </form>
+  </div>
+}
+
+@if (this.deletePhraseModalOpen) {
+  <button class="global-modal-overlay" (click)="clearData('DELETE')"></button>
+  <div class="global-modal">
+    <form (ngSubmit)="deletePhrase()">
+      <div class="title">Delete Phrase</div>
+      <div class="description">{{ tooltips[selectedDate] }} for {{ deleteDateData!.to_user }}</div>
+      <div class="section">
+        <div class="subtitle">Phrase</div>
+        <div>{{ deleteDateData!.phrase }}</div>
+      </div>
+      @if (deleteDateData!.hint) {
+        <div class="section">
+          <div class="subtitle">Hint</div>
+          <div>{{ deleteDateData!.hint }}</div>
+        </div>
+      }
+      @if (selectedDate <= todayDate) {
+        <div class="warning">Deleting this phrase is irreversible because this date is in the past.</div>
+      }
+      <button type="submit" class="global-button global-delete submit-button" [disabled]="stateDelete.status === 'LOADING'">Confirm Delete</button>
+      @if (stateDelete.status === 'LOADING') {
+        <div class="loading">Loading...</div>
+      } @else if (stateDelete.status === 'ERROR') {
+        <div class="server-error">{{ stateDelete.messages[0] }}</div>
+      }
+    </form>
+  </div>
+}
+<div class="margin"></div>

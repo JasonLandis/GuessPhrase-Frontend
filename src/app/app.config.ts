@@ -1,6 +1,7 @@
-import { ApplicationConfig, provideAppInitializer, provideZoneChangeDetection, inject } from '@angular/core';
+import { ApplicationConfig, provideAppInitializer, provideZoneChangeDetection, inject, ErrorHandler } from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { provideRouter, withRouterConfig } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import * as Sentry from '@sentry/angular';
 import { AuthService } from './components/auth/auth.service';
 import { authInterceptor } from './utils/authinterceptor';
 import { routes } from './app.routes';
@@ -9,14 +10,19 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideHttpClient(withInterceptors([authInterceptor])),
-    provideRouter(routes, withRouterConfig({ onSameUrlNavigation: 'reload' })),
+    provideRouter(routes),
+    {
+      provide: ErrorHandler,
+      useValue: Sentry.createErrorHandler(),
+    },
+    {
+      provide: Sentry.TraceService,
+      deps: [Router],
+    },
     provideAppInitializer(() => {
-      const authService = inject(AuthService);
-
+      // Runs on initial page load and every full page refresh
       const token = localStorage.getItem('accessToken');
-      if (token) {
-        authService.setUser(token);
-      }
+      if (token) inject(AuthService).setUser(token);
     }),
   ],
 };

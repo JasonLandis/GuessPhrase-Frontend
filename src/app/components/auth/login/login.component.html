@@ -1,13 +1,13 @@
 @if (viewingForm === 'LOGIN') {
   <form [formGroup]="loginForm" (ngSubmit)="login()">
     <div class="title">Login</div>
-    <input id="email" type="text" placeholder="Email" formControlName="email" class="global-input" />
+    <input id="email" type="text" placeholder="Email" formControlName="email" autocomplete="email" />
     @if (triedSubmitLogin) {
       @for (error of zodErrorsLogin?.['email']; track $index) {
         <div class="form-error">{{ error }}</div>
       }
     }
-    <input id="password" type="password" placeholder="Password" formControlName="password" class="global-input" />
+    <input id="password" type="password" placeholder="Password" formControlName="password" autocomplete="current-password" />
     @if (triedSubmitLogin) {
       @for (error of zodErrorsLogin?.['password']; track $index) {
         <div class="form-error">{{ error }}</div>
@@ -20,13 +20,14 @@
       <div class="server-error">{{ stateLogin.messages[0] }}</div>
     }
     <div class="navigate">
-      Register <a href="/register">here</a> or <button type="button" (click)="viewingForm = 'SEND_RESET_PASSWORD'">reset your password</button>
+      Register <a [routerLink]="['/register']">here</a> or
+      <button type="button" (click)="viewingForm = 'SEND_RESET_PASSWORD'">reset your password</button>
     </div>
   </form>
 } @else if (viewingForm === 'SEND_RESET_PASSWORD') {
   <form [formGroup]="sendResetPasswordForm" (ngSubmit)="sendResetPassword()">
     <div class="title">Send Password Reset</div>
-    <input id="email" type="text" placeholder="Email" formControlName="email" class="global-input" />
+    <input id="email" type="text" placeholder="Email" formControlName="email" autocomplete="email" />
     @if (triedSubmitSendResetPassword) {
       @for (error of zodErrorsSendResetPassword?.['email']; track $index) {
         <div class="form-error">{{ error }}</div>

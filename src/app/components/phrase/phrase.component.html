@@ -1,27 +1,33 @@
-@if (solved) {
-  <div class="solved-phrase">{{ phraseSchema.phrase }}</div>
-  <div class="solved-attempts">Attempts: {{ attempts.length }}</div>
-}
 @if (stateLoadingAttempts.status === 'LOADING') {
-  <div>Retrieving attempts...</div>
+  <div>Loading attempts...</div>
 } @else if (stateLoadingAttempts.status === 'ERROR') {
   <div class="error">{{ stateLoadingAttempts.messages[0] }}</div>
 } @else {
-  @if (hintRevealed && !solved) {
-    <div>{{ phraseSchema.hint }}</div>
-  } @else if (!solved) {
-    <button (click)="hintRevealed = true" class="global-button">Reveal hint</button>
+  @if (solved) {
+    <div class="solved-phrase">{{ phraseSchema.phrase }}</div>
+    <div class="solved-attempts">{{ attempts.length }} {{ attempts.length === 1 ? 'attempt' : 'attempts' }}</div>
+    @if (!isAuthenticated) {
+      <div class="sign-in-prompt">Sign in to save your progress and send phrases to your friends!</div>
+    }
+  }
+  @if (phraseSchema.hint) {
+    @if (hintRevealed && !solved) {
+      <div class="hint">{{ phraseSchema.hint }}</div>
+    } @else if (!solved) {
+      <button (click)="hintRevealed = true" class="global-button">Hint</button>
+    }
   }
   @for (attemptWords of attemptCharacters; track $index; let a = $index) {
     <div class="phrase">
       @for (word of attemptWords; track $index; let i = $index) {
-        <div class="word">
+        <div class="word" [ngStyle]="{ 'font-size': getFontSize() }">
           @for (char of word; track $index; let j = $index) {
             <div
               [id]="`${a}${i}${j}`"
               class="tile"
               [class.letter]="char !== ' '"
               [class.active]="cursor[0] === a && cursor[1] === i && cursor[2] === j"
+              [class.highlighted]="a !== 0 && cursor[0] === a && i + 1 === selectedColorMap"
               [class.green]="attemptAccuracyMaps[a] !== undefined && attemptAccuracyMaps[a][i][j] === 'green'"
               [class.yellow]="attemptAccuracyMaps[a] !== undefined && attemptAccuracyMaps[a][i][j] === 'yellow'"
               [class.orange]="attemptAccuracyMaps[a] !== undefined && attemptAccuracyMaps[a][i][j] === 'orange'"
@@ -40,9 +46,9 @@
   @if (!solved) {
     <button (click)="submitAttempt()" class="global-button">Submit</button>
     @if (stateSubmission.status === 'LOADING') {
-      <div class="submit-loading">Loading...</div>
+      <div class="submit-loading">Saving...</div>
     } @else if (stateSubmission.status === 'ERROR') {
-      <div class="validation-errors">
+      <div class="submit-errors">
         @for (message of stateSubmission.messages; track $index) {
           <div>{{ message }}</div>
         }
@@ -57,8 +63,8 @@
               [class.green]="letterColorMaps[selectedColorMap][key] === 'green'"
               [class.yellow]="letterColorMaps[selectedColorMap][key] === 'yellow'"
               [class.orange]="letterColorMaps[selectedColorMap][key] === 'orange'"
-              [class.gray]="letterColorMaps[selectedColorMap][key] === 'gray'"
               [class.purple]="letterColorMaps[selectedColorMap][key] === 'purple'"
+              [class.gray]="letterColorMaps[selectedColorMap][key] === 'gray'"
               (click)="key === '⌫' ? moveCursorBack(true) : moveCursorForward(key)">
               {{ key }}
             </button>

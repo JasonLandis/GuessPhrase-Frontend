@@ -1,8 +1,65 @@
-@if (state.status === 'LOADING') {
-  <div>Loading...</div>
-} @else if (state.status === 'ERROR') {
-  <div class="error">{{ state.messages[0] }}</div>
-} @else {
-  <app-calendar [date]="date" [phraseUsername]="phraseUsername"></app-calendar>
-  <app-phrase [phraseSchema]="phraseSchema"></app-phrase>
+<button class="date-button" (click)="viewingDateModal = true">
+  <div class="date">{{ dateString }}</div>
+  @if (phraseUsername) {
+    <div class="phrase-username">{{ phraseUsername }}</div>
+  }
+</button>
+@if (viewingDateModal) {
+  <button class="global-modal-overlay" (click)="viewingDateModal = false"></button>
+  <div class="date-modal">
+    <div class="header">
+      <button
+        class="arrow"
+        (click)="navigateLeft()"
+        [disabled]="selectedYear === +earliestDate.substring(0, 4) && selectedMonthIndex === +earliestDate.substring(5, 7) - 1">
+        ←
+      </button>
+      <div class="month">{{ months[selectedMonthIndex] }} {{ selectedYear }}</div>
+      <button class="arrow" (click)="navigateRight()" [disabled]="selectedYear === today.getFullYear() && selectedMonthIndex === today.getMonth()">
+        →
+      </button>
+    </div>
+    @if (this.stateFriendsList.status === 'LOADING') {
+      <div class="friends">Loading friends list...</div>
+    } @else if (this.stateFriendsList.status === 'ERROR') {
+      <div class="friends error">{{ this.stateFriendsList.messages[0] }}</div>
+    } @else if (friends.length > 0) {
+      <select class="friends" [(ngModel)]="selectedFriend" (ngModelChange)="updateCalendar()">
+        <option value="">Global</option>
+        <div class="line"></div>
+        @for (friend of friends; track $index) {
+          <option [value]="friend">{{ friend }}</option>
+        }
+      </select>
+    }
+    <div class="weekday-letters">
+      @for (letter of weekdayLetters; track $index) {
+        <div>{{ letter }}</div>
+      }
+    </div>
+    <div class="grid">
+      @for (date of calendarDates; track $index) {
+        <button
+          (click)="navigateToDate(date)"
+          [class.no-phrase]="(dateData[date] === undefined && isAuthenticated) || (!isAuthenticated && date > todayDate)"
+          [class.solved]="dateData[date] === true"
+          [class.inactive]="date === ''"
+          [class.current-day]="date === this.date && (phraseUsername ? phraseUsername === selectedFriend : selectedFriend === '')">
+          <div class="number">{{ date[8] === '0' ? date.substring(9, 11) : date.substring(8, 11) }}</div>
+        </button>
+      }
+    </div>
+    @if (stateDateData.status === 'LOADING') {
+      <div class="state-date-data">Loading data...</div>
+    } @else if (stateDateData.status === 'ERROR') {
+      <div class="state-date-data error">{{ stateDateData.messages[0] }}</div>
+    }
+  </div>
+}
+@if (statePhraseSchema.status === 'LOADING') {
+  <div>Loading Phrase...</div>
+} @else if (statePhraseSchema.status === 'ERROR') {
+  <div class="error">{{ statePhraseSchema.messages[0] }}</div>
+} @else if (phraseSchema) {
+  <app-phrase [phraseSchema]="phraseSchema" (justSolved)="updateCalendar()"></app-phrase>
 }

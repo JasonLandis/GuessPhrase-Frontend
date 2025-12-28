@@ -13,6 +13,10 @@ export class AuthService {
   private userSubject = new BehaviorSubject<string | null>(null);
   public user$ = this.userSubject.asObservable();
 
+  public isAuthenticated(): boolean {
+    return this.userSubject.value !== null;
+  }
+
   public login(form: TLoginSchema): Observable<string> {
     return this.http.post<string>(`${environment.apiUrl}/auth/login`, form);
   }
@@ -44,8 +48,8 @@ export class AuthService {
     return this.http.post<void>(`${environment.apiUrl}/auth/send-email-verification`, {});
   }
 
-  public verifyEmail(body: TTokenSchema): Observable<void> {
-    return this.http.post<void>(`${environment.apiUrl}/auth/verify-email`, body);
+  public verifyEmail(body: TTokenSchema): Observable<string> {
+    return this.http.post<string>(`${environment.apiUrl}/auth/verify-email`, body);
   }
 
   public sendResetPassword(form: TEmailSchema): Observable<void> {
@@ -56,7 +60,7 @@ export class AuthService {
     return this.http.post<void>(`${environment.apiUrl}/auth/reset-password`, form);
   }
 
-  public isAuthenticated(): boolean {
-    return this.userSubject.value !== null;
+  public deleteAccount(): Observable<void> {
+    return this.http.delete<void>(`${environment.apiUrl}/auth/delete-account`);
   }
 }

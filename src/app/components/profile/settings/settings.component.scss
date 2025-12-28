@@ -5,13 +5,65 @@
   align-items: center;
 }
 
-.title {
-  font-size: 30px;
-  margin-bottom: 30px;
+.options {
+  width: 100%;
+  display: flex;
+  gap: 0.8em;
+
+  @media (max-width: 1000px) {
+    flex-wrap: wrap;
+  }
+
+  .option {
+    width: 100%;
+    background-color: var(--accent-one);
+    border-radius: 0.8em;
+    padding: 1.2em;
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8em;
+
+      .check {
+        color: var(--font-success);
+        margin-left: 0.3em;
+      }
+    }
+  }
 }
 
-.options {
-  div {
-    margin: 20px 0;
+.delete {
+  background-color: var(--red);
+}
+
+.state-message {
+  margin-top: 0.4em;
+  font-size: 1em;
+
+  .error {
+    color: var(--font-error);
   }
+
+  .success {
+    color: var(--font-success);
+  }
+}
+
+.title {
+  text-align: center;
+  font-size: 1.5em;
+  margin-bottom: 0.5em;
+}
+
+.warning {
+  margin-bottom: 0.7em;
+  font-size: 0.9em;
+  color: var(--font-error);
+}
+
+.delete-button {
+  width: calc(100% - 1.6em);
+  margin-top: 0.6em;
 }

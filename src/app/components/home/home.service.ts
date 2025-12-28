@@ -17,4 +17,12 @@ export class HomeService {
   public getUserPhrase(date: string, username: string): Observable<TPhraseSchema> {
     return this.http.get<TPhraseSchema>(`${environment.apiUrl}/api/phrase/user/${date}/${username}`);
   }
+
+  public getGlobalDateData(): Observable<Record<string, boolean>> {
+    return this.http.get<Record<string, boolean>>(`${environment.apiUrl}/api/phrase/date-data`);
+  }
+
+  public getUserDateData(friend: string): Observable<Record<string, boolean>> {
+    return this.http.get<Record<string, boolean>>(`${environment.apiUrl}/api/phrase/date-data/${friend}`);
+  }
 }

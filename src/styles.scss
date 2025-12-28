@@ -1,98 +1,161 @@
 :root {
-  --background-color: rgb(50, 50, 55);
-  --font-color: rgb(255, 255, 255);
-  --accent-one-color: rgb(65, 65, 70);
-  --accent-two-color: rgb(70, 70, 75);
-  --accent-three-color: rgb(75, 75, 80);
-  --accent-four-color: rgb(80, 80, 85);
-  --accent-five-color: rgb(90, 90, 95);
-  --font-error-color: rgb(255, 160, 160);
-  --font-success-color: rgb(139, 214, 124);
-  --green-color: rgb(80, 122, 71);
-  --yellow-color: rgb(168, 173, 93);
-  --orange-color: rgb(141, 112, 82);
-  --purple-color: rgb(110, 77, 138);
+  --background: rgb(50, 50, 55);
+  --accent-one: rgb(56, 56, 61);
+  --accent-two: rgb(65, 65, 70);
+  --accent-three: rgb(70, 70, 75);
+  --accent-four: rgb(75, 75, 80);
+  --accent-five: rgb(80, 80, 85);
+  --accent-six: rgb(90, 90, 95);
+  --accent-seven: rgb(130, 130, 135);
+  --font-default: rgb(255, 255, 255);
+  --font-error: rgb(255, 160, 160);
+  --font-success: rgb(139, 214, 124);
+  --green: rgb(80, 122, 71);
+  --yellow: rgb(168, 173, 93);
+  --orange: rgb(141, 112, 82);
+  --purple: rgb(113, 91, 133);
+  --font-green: rgb(129, 196, 114);
+  --font-yellow: rgb(227, 235, 125);
+  --font-orange: rgb(224, 180, 132);
+  --font-purple: rgb(183, 148, 216);
+  --red: rgb(138, 77, 77);
+  --dull-yellow: rgb(116, 117, 91);
 }
 
 body {
-  height: 100%;
   margin: 0;
-  color: var(--font-color);
-  background-color: var(--background-color);
+  color: var(--font-default);
+  background-color: var(--background);
   font-family: 'Roboto Slab';
 }
 
 a {
-  color: var(--font-color);
-  text-decoration: none;
+  all: unset;
+  cursor: pointer;
+}
+
+input {
+  all: unset;
+  border: 0.15em solid var(--accent-three);
+  padding: 0.5em;
+  width: calc(100% - 1.25em);
+  border-radius: 0.4em;
+  font-size: 1em;
+
+  &:focus {
+    border-color: var(--accent-six);
+  }
 }
 
 .global-button {
   all: unset;
   text-align: center;
   cursor: pointer;
-  padding: 8px 12px;
-  border-radius: 5px;
-  background-color: var(--accent-one-color);
-  font-size: 14px;
+  padding: 0.5em 0.8em;
+  border-radius: 0.4em;
+  background-color: var(--accent-two);
+  font-size: 1em;
 
   &:not(:disabled):hover {
-    background-color: var(--accent-two-color);
+    background-color: var(--accent-three);
   }
 
   &:not(:disabled):active {
-    background-color: var(--accent-three-color);
+    background-color: var(--accent-four);
   }
 
   &:disabled {
-    cursor: not-allowed;
+    cursor: default;
+    opacity: 0.7;
   }
 }
 
-.global-input {
-  all: unset;
-  border: 2px solid var(--accent-one-color);
-  padding: 8px;
-  width: calc(100% - 20px);
-  border-radius: 5px;
-  font-family: 'Roboto Slab';
-  font-size: 14px;
+.global-delete {
+  background-color: var(--red);
 
-  &:focus {
-    border-color: var(--accent-five-color);
+  &:not(:disabled):hover {
+    background-color: var(--red);
+    opacity: 0.9;
+  }
+
+  &:not(:disabled):active {
+    background-color: var(--red);
+    opacity: 0.8;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.7;
   }
 }
 
 select {
   appearance: base-select;
-  background-color: var(--accent-one-color);
+  background-color: var(--accent-two);
   border: none;
+  outline: none;
   cursor: pointer;
-  font-size: 14px;
-  padding: 5px 10px;
-  margin: -10px 0 18px 0;
+  font-size: 1em;
+  padding: 0.5em 0.8em;
 
   &:hover {
-    background-color: var(--accent-two-color);
+    background-color: var(--accent-three);
   }
 
   &:active {
-    background-color: var(--accent-three-color);
+    background-color: var(--accent-four);
   }
 }
 
 ::picker(select) {
   appearance: base-select;
-  margin-top: 2px;
-  color: var(--font-color);
-  background-color: var(--accent-one-color);
-  border: none;
-  border-radius: 5px;
+  margin-top: 0.3em;
+  color: var(--font-default);
+  background-color: var(--accent-two);
+  border: 0.15em solid var(--accent-six);
+  outline: none;
+  border-radius: 0.4em;
 }
 
 option {
-  padding: 6px;
+  padding: 0.4em;
+
   &:hover {
-    background-color: var(--accent-five-color);
+    background-color: var(--accent-five);
+  }
+
+  &:active {
+    background-color: var(--accent-six);
+  }
+}
+
+.global-modal-overlay {
+  all: unset;
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  background-color: black;
+  opacity: 0.5;
+  z-index: 1;
+}
+
+.global-modal {
+  position: fixed;
+  width: 500px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background-color: var(--background);
+  border-radius: 0.8em;
+  border: 0.4em solid var(--accent-two);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1em 1.5em 1.5em 1.5em;
+  z-index: 2;
+
+  @media (max-width: 600px) {
+    width: 80%;
   }
 }

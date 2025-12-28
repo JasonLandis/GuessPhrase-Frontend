@@ -1,0 +1,114 @@
+<div class="title">How to Play</div>
+<div class="break"></div>
+<div class="phrase">
+  @for (word of phrase.split(' '); track $index) {
+    <div class="word" [ngStyle]="{ 'font-size': getFontSize() }">
+      @for (char of word; track $index) {
+        <div class="tile letter"></div>
+      }
+    </div>
+  }
+</div>
+<div class="information">
+  <div>You are given a hidden phrase in the format above, each cell representing a letter</div>
+  <div>Attempt to solve the phrase by entering valid words</div>
+</div>
+<div class="phrase">
+  @for (word of attemptCharacters[0]; track $index; let i = $index) {
+    <div class="word" [ngStyle]="{ 'font-size': getFontSize() }">
+      @for (char of word; track $index; let j = $index) {
+        <div
+          class="tile letter"
+          [class.green]="attemptAccuracyMaps[0] !== undefined && attemptAccuracyMaps[0][i][j] === 'green'"
+          [class.yellow]="attemptAccuracyMaps[0] !== undefined && attemptAccuracyMaps[0][i][j] === 'yellow'"
+          [class.orange]="attemptAccuracyMaps[0] !== undefined && attemptAccuracyMaps[0][i][j] === 'orange'"
+          [class.gray]="attemptAccuracyMaps[0] !== undefined && attemptAccuracyMaps[0][i][j] === 'gray'">
+          {{ char.toUpperCase() }}
+        </div>
+      }
+    </div>
+  }
+</div>
+<div class="information">
+  <div>After you submit your guess, the cells will be highlighted a specific color based on the chart below</div>
+</div>
+<div class="color-info">
+  <div class="section">
+    <div class="tile letter green"></div>
+    <div><span class="font-green">Green</span> means that the letter is in the correct spot</div>
+  </div>
+  <div class="section">
+    <div class="tile letter yellow"></div>
+    <div><span class="font-yellow">Yellow</span> means that the letter is in the word but is not in the correct spot</div>
+  </div>
+  <div class="section">
+    <div class="tile letter orange"></div>
+    <div><span class="font-orange">Orange</span> means that the letter is not in the word but is in another word</div>
+  </div>
+  <div class="section">
+    <div class="tile letter gray"></div>
+    <div><span class="font-gray">Gray</span> means that the letter is not in the phrase at all</div>
+  </div>
+</div>
+<div class="information">
+  <div>The keyboard will track the colors of each letter as they pertain to each word as well as the entire phrase</div>
+</div>
+<div class="phrase">
+  @for (word of attemptCharacters[0]; track $index; let i = $index) {
+    <div class="word" [ngStyle]="{ 'font-size': getFontSize() }">
+      @for (char of word; track $index; let j = $index) {
+        <div
+          class="tile letter"
+          [class.green]="attemptAccuracyMaps[0] !== undefined && attemptAccuracyMaps[0][i][j] === 'green'"
+          [class.yellow]="attemptAccuracyMaps[0] !== undefined && attemptAccuracyMaps[0][i][j] === 'yellow'"
+          [class.orange]="attemptAccuracyMaps[0] !== undefined && attemptAccuracyMaps[0][i][j] === 'orange'"
+          [class.gray]="attemptAccuracyMaps[0] !== undefined && attemptAccuracyMaps[0][i][j] === 'gray'">
+          {{ char.toUpperCase() }}
+        </div>
+      }
+    </div>
+  }
+</div>
+<div class="keyboard">
+  @for (row of keyboard; track $index) {
+    <div class="row">
+      @for (key of row; track $index) {
+        <button
+          class="key"
+          [class.green]="letterColorMaps[selectedColorMap][key] === 'green'"
+          [class.yellow]="letterColorMaps[selectedColorMap][key] === 'yellow'"
+          [class.orange]="letterColorMaps[selectedColorMap][key] === 'orange'"
+          [class.purple]="letterColorMaps[selectedColorMap][key] === 'purple'"
+          [class.gray]="letterColorMaps[selectedColorMap][key] === 'gray'">
+          {{ key }}
+        </button>
+      }
+    </div>
+  }
+</div>
+<div class="color-map-select-container">
+  <button class="arrow" (click)="changeSelectedColorMap('left')">←</button>
+  <div>{{ selectedColorMap === 0 ? 'Phrase' : `Word ${selectedColorMap}` }}</div>
+  <button class="arrow" (click)="changeSelectedColorMap('right')">→</button>
+</div>
+<div class="information">
+  <div>
+    The <span class="font-purple">purple</span> color represents that the letter was <span class="font-orange">orange</span> in another word meaning
+    that it <i>might</i> be in the word you're currently viewing
+  </div>
+  <div>Try cycling through the words above to see how the colors are mapped</div>
+</div>
+<div class="phrase">
+  @for (word of phrase.split(' '); track $index) {
+    <div class="word" [ngStyle]="{ 'font-size': getFontSize() }">
+      @for (char of word; track $index) {
+        <div class="tile letter green">
+          {{ char.toUpperCase() }}
+        </div>
+      }
+    </div>
+  }
+</div>
+<div class="information">
+  <div>You have as many attempts as you need to solve the phrase!</div>
+</div>

@@ -1,6 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { FormGroup, FormControl, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth.service';
 import { TState } from '../../../models/state';
 import { ControlsOf, zodValidator } from '../../../utils/zodvalidator';
@@ -9,13 +9,14 @@ import { resetPasswordSchema, TResetPasswordSchema } from '@jlandis1/guessphrase
 
 @Component({
   selector: 'app-resetpassword',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './resetpassword.component.html',
   styleUrl: '../auth.components.scss',
 })
-export class ResetPasswordComponent {
+export class ResetPasswordComponent implements OnInit {
   private authService = inject(AuthService);
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
 
   public state: TState = { status: 'EMPTY' };
   public token = '';
@@ -29,14 +30,15 @@ export class ResetPasswordComponent {
     { validators: [zodValidator(resetPasswordSchema)] }
   );
 
-  constructor() {
-    this.route.queryParamMap.subscribe(params => {
-      const tokenParam = params.get('token');
-      if (tokenParam) {
-        this.token = tokenParam;
-      }
-    });
+  public ngOnInit(): void {
+    const token = this.route.snapshot.queryParamMap.get('token');
 
+    if (!token) {
+      this.router.navigate(['/']);
+      return;
+    }
+
+    this.token = token;
     this.resetPasswordForm.patchValue({ token: this.token });
   }
 

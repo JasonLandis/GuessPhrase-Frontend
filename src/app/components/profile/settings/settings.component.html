@@ -1,10 +1,46 @@
-<div class="title">Account Settings</div>
 <div class="options">
-  <div>
-    Verify your email:
-    <button class="global-button" (click)="sendEmailVerification()" [disabled]="state.status === 'LOADING'">Send email verification</button>
+  <div class="option">
+    <div class="row">
+      @if (emailVerified) {
+        <div>Your Email is verified <span class="check">✓</span></div>
+      } @else {
+        <div>Verify your Email</div>
+      }
+      <button class="global-button" (click)="sendEmailVerification()" [disabled]="stateVerifyEmail.status === 'LOADING' || emailVerified">
+        Send email verification
+      </button>
+    </div>
+    <div class="state-message">
+      @if (stateVerifyEmail.status === 'LOADING') {
+        <div>Sending Email...</div>
+      } @else if (stateVerifyEmail.status === 'ERROR') {
+        <div class="error">{{ stateVerifyEmail.messages[0] }}</div>
+      } @else if (stateVerifyEmail.status === 'SUCCESS') {
+        <div class="success">{{ stateVerifyEmail.messages[0] }}</div>
+      }
+    </div>
   </div>
-  @if (state.status === 'ERROR') {
-    <div>{{ state.messages[0] }}</div>
-  }
+  <div class="option">
+    <div class="row">
+      <div>Delete your account</div>
+      <button class="global-button global-delete" (click)="deleteAccountModalOpen = true">Delete account</button>
+    </div>
+  </div>
 </div>
+
+@if (this.deleteAccountModalOpen) {
+  <button class="global-modal-overlay" (click)="this.deleteAccountModalOpen = false"></button>
+  <div class="global-modal">
+    <div class="title">Delete Account</div>
+    <div class="warning">This action cannot be undone. Please type CONFIRM before proceeding.</div>
+    <input [(ngModel)]="confirmText" id="confirm" type="text" placeholder="CONFIRM" class="global-input" />
+    <button class="global-button global-delete delete-button" [disabled]="confirmText !== 'CONFIRM'" (click)="deleteAccount()">Delete</button>
+    <div class="state-message">
+      @if (stateDeleteAccount.status === 'LOADING') {
+        <div>Deleting...</div>
+      } @else if (stateDeleteAccount.status === 'ERROR') {
+        <div class="error">{{ stateDeleteAccount.messages[0] }}</div>
+      }
+    </div>
+  </div>
+}

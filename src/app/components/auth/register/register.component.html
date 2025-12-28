@@ -1,24 +1,24 @@
 <form [formGroup]="registerForm" (ngSubmit)="register()">
   <div class="title">Register</div>
-  <input id="username" type="text" placeholder="Username" formControlName="username" class="global-input" />
+  <input id="username" type="text" placeholder="Username" formControlName="username" autocomplete="username" />
   @if (triedSubmit) {
     @for (error of zodErrors?.['username']; track $index) {
       <div class="form-error">{{ error }}</div>
     }
   }
-  <input id="email" type="text" placeholder="Email" formControlName="email" class="global-input" />
+  <input id="email" type="text" placeholder="Email" formControlName="email" autocomplete="email" />
   @if (triedSubmit) {
     @for (error of zodErrors?.['email']; track $index) {
       <div class="form-error">{{ error }}</div>
     }
   }
-  <input id="password" type="password" placeholder="Password" formControlName="password" class="global-input" />
+  <input id="password" type="password" placeholder="Password" formControlName="password" autocomplete="new-password" />
   @if (triedSubmit) {
     @for (error of zodErrors?.['password']; track $index) {
       <div class="form-error">{{ error }}</div>
     }
   }
-  <input id="confirm_password" type="password" placeholder="Confirm Password" formControlName="confirm_password" class="global-input" />
+  <input id="confirm_password" type="password" placeholder="Confirm Password" formControlName="confirm_password" autocomplete="new-password" />
   @if (triedSubmit) {
     @for (error of zodErrors?.['confirm_password']; track $index) {
       <div class="form-error">{{ error }}</div>
@@ -30,5 +30,5 @@
   } @else if (state.status === 'ERROR') {
     <div class="server-error">{{ state.messages[0] }}</div>
   }
-  <div class="navigate">Login <a href="/login">here</a></div>
+  <div class="navigate">Login <a [routerLink]="['/login']">here</a></div>
 </form>

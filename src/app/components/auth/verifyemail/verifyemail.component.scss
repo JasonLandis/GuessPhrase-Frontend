@@ -1,0 +1,20 @@
+:host {
+  flex: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.loading {
+  font-size: 2em;
+}
+
+.error {
+  color: var(--font-error);
+  font-size: 2em;
+}
+
+.success {
+  color: var(--font-success);
+  font-size: 2em;
+}

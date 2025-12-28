@@ -1,29 +1,35 @@
-import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, inject, OnInit } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-header',
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
 })
-export class HeaderComponent {
+export class HeaderComponent implements OnInit {
   private router = inject(Router);
   private authService = inject(AuthService);
 
   public username: string | null = null;
 
-  constructor() {
+  public ngOnInit(): void {
     this.authService.user$.subscribe(username => {
       this.username = username;
     });
   }
 
   public logout(): void {
-    this.authService.logout().subscribe(() => {
-      this.authService.removeUser();
-      this.router.navigate(['/']);
+    this.authService.logout().subscribe({
+      next: () => {
+        this.authService.removeUser();
+        this.router.navigate(['/']);
+      },
+      error: () => {
+        this.authService.removeUser();
+        this.router.navigate(['/']);
+      },
     });
   }
 }

@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { FormGroup, FormControl, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TRegisterSchema, registerSchema } from '@jlandis1/guessphrase-shared';
 import { AuthService } from '../auth.service';
 import { zodValidator, ControlsOf } from '../../../utils/zodvalidator';
@@ -9,7 +9,7 @@ import { TState } from '../../../models/state';
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './register.component.html',
   styleUrl: '../auth.components.scss',
 })

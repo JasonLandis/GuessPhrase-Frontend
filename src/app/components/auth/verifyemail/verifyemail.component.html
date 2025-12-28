@@ -1,7 +1,7 @@
 @if (state.status === 'LOADING') {
-  <div class="big-loading">Loading...</div>
+  <div class="loading">Loading...</div>
 } @else if (state.status === 'ERROR') {
-  <div class="big-server-error">{{ state.messages[0] }}</div>
+  <div class="error">{{ state.messages[0] }}</div>
 } @else if (state.status === 'SUCCESS') {
-  <div class="big-success">{{ state.messages[0] }}</div>
+  <div class="success">{{ state.messages[0] }}</div>
 }

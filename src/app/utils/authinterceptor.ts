@@ -12,11 +12,11 @@ export function authInterceptor(req: HttpRequest<unknown>, next: HttpHandlerFn) 
   const token = localStorage.getItem('accessToken');
   if (!token) return next(req);
 
-  const authService = inject(AuthService);
   const payload = JSON.parse(atob(token.split('.')[1]));
   const now = Math.floor(Date.now() / 1000);
 
   if (payload.exp && payload.exp < now) {
+    const authService = inject(AuthService);
     return authService.refresh().pipe(
       switchMap((newToken: string) => {
         authService.setUser(newToken);

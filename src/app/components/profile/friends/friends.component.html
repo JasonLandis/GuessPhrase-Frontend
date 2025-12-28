@@ -1,0 +1,98 @@
+<button class="global-button add-friend" (click)="addFriendModalOpen = true">Add friend</button>
+<div class="friends-container">
+  @if (stateFriends.status === 'LOADING') {
+    <div class="friend">
+      <div class="subtext">Loading friends...</div>
+    </div>
+  } @else if (stateFriends.status === 'ERROR') {
+    <div class="friend">
+      <div class="subtext error">{{ stateFriends.messages[0] }}</div>
+    </div>
+  } @else {
+    @if (friends.length === 0) {
+      <div class="friend">
+        <div class="subtext">You don't have any friends, yet...</div>
+      </div>
+    } @else {
+      @for (friend of friends; track $index) {
+        <div class="friend">
+          <div class="username">{{ friend }}</div>
+          <button class="global-button global-delete" (click)="removeFriendModalOpen = true; friendToRemove = friend">Remove Friend</button>
+        </div>
+      }
+    }
+  }
+</div>
+<div class="subtitle">Incoming Requests</div>
+@if (stateAcceptOrDeclineRequest.status === 'ERROR') {
+  <div class="accept-error">{{ stateAcceptOrDeclineRequest.messages[0] }}</div>
+}
+<div class="friends-container">
+  @if (stateIncomingRequests.status === 'LOADING') {
+    <div class="friend">
+      <div class="subtext">Loading incoming friend requests...</div>
+    </div>
+  } @else if (stateIncomingRequests.status === 'ERROR') {
+    <div class="friend">
+      <div class="subtext error">{{ stateIncomingRequests.messages[0] }}</div>
+    </div>
+  } @else {
+    @if (incomingRequests.length === 0) {
+      <div class="friend">
+        <div class="subtext">You have no incoming friend requests</div>
+      </div>
+    } @else {
+      @for (username of incomingRequests; track $index) {
+        <div class="friend">
+          <div class="username">{{ username }}</div>
+          <div class="buttons">
+            <button class="global-button accept" (click)="acceptFriendRequest(username)">Accept</button>
+            <button class="global-button" (click)="declineFriendRequest(username)">Decline</button>
+          </div>
+        </div>
+      }
+    }
+  }
+</div>
+
+@if (addFriendModalOpen) {
+  <button class="global-modal-overlay" (click)="addFriendModalOpen = false"></button>
+  <div class="global-modal">
+    <form [formGroup]="addFriendForm" (ngSubmit)="sendFriendRequest()">
+      <div class="title">Add Friend</div>
+      <input id="username" type="text" placeholder="Username" formControlName="username" class="global-input" />
+      @if (triedSubmitAddFriend) {
+        @for (error of zodErrorsAddFriend?.['username']; track $index) {
+          <div class="form-error">{{ error }}</div>
+        }
+      }
+      <button type="submit" class="global-button friends-button" [disabled]="stateAddFriend.status === 'LOADING'">Send request</button>
+      @if (stateAddFriend.status === 'LOADING') {
+        <div class="loading">Sending...</div>
+      } @else if (stateAddFriend.status === 'ERROR') {
+        <div class="server-error">{{ stateAddFriend.messages[0] }}</div>
+      } @else if (stateAddFriend.status === 'SUCCESS') {
+        <div class="server-success">{{ stateAddFriend.messages[0] }}</div>
+      }
+    </form>
+  </div>
+}
+
+@if (this.removeFriendModalOpen) {
+  <button class="global-modal-overlay" (click)="removeFriendModalOpen = false"></button>
+  <div class="global-modal">
+    <div class="title">Remove Friend</div>
+    <div class="warning">
+      Removing {{ friendToRemove }} as a friend will delete all existing data associated with them. Please type the user's username to confirm.
+    </div>
+    <input [(ngModel)]="confirmText" id="confirm" type="text" [placeholder]="friendToRemove" class="global-input" />
+    <button class="global-button global-delete friends-button" [disabled]="confirmText !== friendToRemove" (click)="removeFriend()">Remove</button>
+    <div class="state-message">
+      @if (stateRemoveFriend.status === 'LOADING') {
+        <div class="loading">Removing...</div>
+      } @else if (stateRemoveFriend.status === 'ERROR') {
+        <div class="server-error">{{ stateRemoveFriend.messages[0] }}</div>
+      }
+    </div>
+  </div>
+}

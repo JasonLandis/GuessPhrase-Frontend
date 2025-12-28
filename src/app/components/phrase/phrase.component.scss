@@ -6,67 +6,84 @@
   align-items: center;
 }
 
+.error {
+  color: var(--font-error);
+}
+
 .solved-phrase {
-  font-size: 28px;
-  color: var(--font-success-color);
-  margin-top: 10px;
-  margin-bottom: 5px;
+  font-size: 1.6em;
+  color: var(--font-success);
+  margin-top: 0.6em;
+  margin-bottom: 0.3em;
   font-style: italic;
+  text-align: center;
 }
 
 .solved-attempts {
-  font-size: 16px;
-  margin-bottom: 20px;
+  font-size: 1em;
+  margin-bottom: 1.3em;
+  opacity: 0.7;
+  text-align: center;
 }
 
-.error {
-  color: var(--font-error-color);
+.sign-in-prompt {
+  font-size: 1em;
+  margin-bottom: 1.3em;
+  opacity: 0.7;
+  text-align: center;
+}
+
+.hint {
+  text-align: center;
 }
 
 .phrase {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  margin: 30px;
-  width: 800px;
+  margin: 2em 0 2em 0;
 
   .word {
-    font-size: 18px;
+    font-size: 1em;
     display: flex;
-    margin: 10px 35px;
-    border-radius: 5px;
+    margin: 0.5em 1.95em;
+    border-radius: 0.4em;
 
     .tile {
-      width: 50px;
-      height: 50px;
-      margin-inline: 10px;
-      border-radius: 5px;
+      width: 2em;
+      height: 2em;
+      margin-inline: 0.3em;
+      border-radius: 0.2em;
     }
 
     .letter {
-      background-color: var(--accent-one-color);
+      background-color: var(--accent-two);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 25px;
-      outline: 3px solid var(--accent-five-color);
+      font-size: 1.5em;
+      outline: 0.15em solid var(--accent-six);
 
       &:hover {
-        background-color: var(--accent-two-color);
+        background-color: var(--accent-three);
       }
 
       &:active {
-        background-color: var(--accent-three-color);
+        background-color: var(--accent-four);
       }
     }
 
     .active {
-      background-color: var(--accent-four-color);
+      background-color: var(--accent-five);
 
       &:hover {
-        background-color: var(--accent-four-color);
+        background-color: var(--accent-five);
       }
+    }
+
+    .highlighted {
+      outline: 0.15em solid var(--accent-seven);
     }
 
     .static {
@@ -77,37 +94,58 @@
 
 .break {
   width: 100%;
-  height: 5px;
-  background-color: var(--accent-five-color);
-  border-radius: 5px;
+  height: 4px;
+  background-color: var(--accent-six);
+  border-radius: 0.2em;
+}
+
+.submit-loading {
+  margin-top: 2em;
+}
+
+.submit-errors {
+  margin-top: 2em;
+  color: var(--font-error);
+  font-size: 1em;
+  text-align: center;
 }
 
 .keyboard {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin: 30px;
+  margin: 2em 0 1em 0;
 
   .row {
-    font-size: 20px;
+    font-size: 1.5em;
     display: flex;
-    margin: 5px;
+    margin: 0.2em;
 
     .key {
-      background-color: var(--accent-two-color);
-      border: none;
-      color: white;
-      outline: none;
-      font-family: 'Roboto Slab';
-      font-size: 18px;
-      width: 30px;
-      height: 40px;
-      margin-inline: 5px;
-      border-radius: 5px;
+      all: unset;
+      background-color: var(--accent-three);
+      color: var(--font-default);
+      font-size: 0.8em;
+      width: 1.6em;
+      height: 2em;
+      margin-inline: 0.25em;
+      border-radius: 0.3em;
       display: flex;
       justify-content: center;
       align-items: center;
       cursor: pointer;
+
+      @media (max-width: 450px) {
+        font-size: calc(100% - 8px);
+      }
+
+      @media (max-width: 400px) {
+        font-size: calc(100% - 3px);
+      }
+
+      @media (max-width: 350px) {
+        font-size: calc(100% - 5px);
+      }
 
       &:hover {
         transform: scale(0.95);
@@ -120,36 +158,25 @@
   }
 }
 
-.submit-loading {
-  margin-top: 30px;
-}
-
-.validation-errors {
-  margin-top: 30px;
-  color: var(--font-error-color);
-  font-size: 18px;
-  text-align: center;
-}
-
 .green {
-  background-color: var(--green-color) !important;
+  background-color: var(--green) !important;
 }
 
 .yellow {
-  background-color: var(--yellow-color) !important;
+  background-color: var(--yellow) !important;
 }
 
 .orange {
-  background-color: var(--orange-color) !important;
-}
-
-.gray {
-  background-color: var(--accent-one-color) !important;
-  opacity: 0.4 !important;
+  background-color: var(--orange) !important;
 }
 
 .purple {
-  background-color: var(--purple-color) !important;
+  background-color: var(--purple) !important;
+}
+
+.gray {
+  background-color: var(--accent-two) !important;
+  opacity: 0.4 !important;
 }
 
 .color-map-select-container {
@@ -157,14 +184,15 @@
   align-items: center;
 
   div {
-    margin-inline: 20px;
+    margin-inline: 1.6em;
   }
 
   .arrow {
     all: unset;
-    font-size: 30px;
+    font-size: 2em;
     cursor: pointer;
-    padding: 0 12px;
+    padding: 0 0.3em;
+    margin-bottom: 0.2em;
 
     &:hover {
       opacity: 0.5;

@@ -5,6 +5,157 @@
   align-items: center;
 }
 
+.page-error {
+  font-size: 1.5em;
+  color: var(--font-error);
+}
+
+.date-button {
+  all: unset;
+  cursor: pointer;
+  background-color: var(--accent-two);
+  border-radius: 0.7em;
+  padding: 0.6em 1em;
+  margin-bottom: 2em;
+
+  &:hover {
+    background-color: var(--accent-three);
+  }
+
+  &:active {
+    background-color: var(--accent-four);
+  }
+
+  .date {
+    text-align: center;
+    font-size: 1.8em;
+  }
+
+  .phrase-username {
+    margin: 0.5em 0 0.4em 0;
+    text-align: center;
+    font-size: 1.2em;
+    opacity: 0.7;
+  }
+}
+
+.date-modal {
+  position: fixed;
+  background-color: var(--background);
+  border-radius: 0.9em;
+  border: 0.3em solid var(--accent-two);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1em 1.6em 1.6em 1.6em;
+  z-index: 2;
+  width: 400px;
+
+  @media (max-width: 500px) {
+    width: 80%;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 2em;
+
+    .arrow {
+      all: unset;
+      cursor: pointer;
+      font-size: 2.2em;
+
+      &:hover {
+        opacity: 0.5;
+      }
+
+      &:disabled {
+        opacity: 0.2;
+        cursor: default;
+      }
+    }
+
+    .month {
+      font-size: 1.6em;
+    }
+  }
+
+  .friends {
+    margin: -1em 0 1.5em 0;
+  }
+
+  .line {
+    width: 100%;
+    height: 0.15em;
+    background-color: var(--accent-six);
+  }
+
+  .weekday-letters {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    margin-bottom: 1em;
+    width: 100%;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: auto auto auto auto auto auto auto;
+    gap: 5px;
+    width: 100%;
+
+    button {
+      all: unset;
+      cursor: pointer;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background-color: var(--accent-two);
+      border-radius: 0.4em;
+      display: flex;
+      flex-direction: column;
+
+      &:hover {
+        opacity: 0.8;
+      }
+
+      &:active {
+        opacity: 0.7;
+      }
+
+      .number {
+        font-size: 1em;
+        margin-left: 0.3em;
+      }
+    }
+
+    .no-phrase {
+      background-color: var(--accent-two);
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .solved {
+      background-color: var(--green);
+    }
+
+    .inactive {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .current-day {
+      outline: 0.15em solid var(--accent-six);
+      font-weight: bold;
+    }
+  }
+
+  .state-date-data {
+    margin-top: 1.3em;
+  }
+}
+
 .error {
-  color: var(--font-error-color);
+  color: var(--font-error);
 }

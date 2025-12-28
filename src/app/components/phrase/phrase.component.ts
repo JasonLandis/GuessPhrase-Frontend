@@ -1,12 +1,12 @@
-import { Component, HostListener, inject, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, HostListener, inject, Input, Output, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TPhraseSchema } from '@jlandis1/guessphrase-shared';
 import { firstValueFrom } from 'rxjs';
 import { PhraseService } from './phrase.service';
-import { CalendarService } from '../calendar/calendar.service';
 import { AuthService } from '../auth/auth.service';
 import { TState } from '../../models/state';
 import { returnErrorState } from '../../utils/returnerrorstate';
+import { FONT_SIZE_RULES } from '../../utils/fontsizerules';
 
 @Component({
   selector: 'app-phrase',
@@ -17,9 +17,9 @@ import { returnErrorState } from '../../utils/returnerrorstate';
 export class PhraseComponent implements OnInit {
   private service = inject(PhraseService);
   private authService = inject(AuthService);
-  private calendarService = inject(CalendarService);
 
   @Input({ required: true }) public phraseSchema!: TPhraseSchema;
+  @Output() justSolved = new EventEmitter<boolean>();
 
   public attempts: string[] = []; // ['test one', 'test two']
   public attemptCharacters: string[][][] = []; // [[['t', 'e', 's', 't'], ['o', 'n', 'e']], [['t', 'e', 's', 't'], ['t', 'w', 'o']]]
@@ -33,7 +33,7 @@ export class PhraseComponent implements OnInit {
   public hintRevealed = false;
   public solved = false;
 
-  public stateLoadingAttempts: TState = { status: 'LOADING' };
+  public stateLoadingAttempts: TState = { status: 'EMPTY' };
   public stateSubmission: TState = { status: 'EMPTY' };
 
   public keyboard: string[][] = [
@@ -42,15 +42,16 @@ export class PhraseComponent implements OnInit {
     ['Z', 'X', 'C', 'V', 'B', 'N', 'M', '⌫'],
   ];
 
-  constructor() {
-    this.isAuthenticated = this.authService.isAuthenticated();
-  }
+  public longestWord = 0;
 
   public ngOnInit(): void {
+    this.isAuthenticated = this.authService.isAuthenticated();
+    this.longestWord = Math.max(...this.phraseSchema.phrase.split(' ').map(w => w.length));
     for (let i = 0; i < this.phraseSchema.phrase.split(' ').length; i++) {
       this.letterColorMaps.push({});
     }
     if (this.isAuthenticated) {
+      this.stateLoadingAttempts.status = 'LOADING';
       this.service.getPhraseAttempts(this.phraseSchema.phrase_id).subscribe({
         next: (result: string[]) => {
           this.attempts = result;
@@ -80,7 +81,6 @@ export class PhraseComponent implements OnInit {
     } else {
       this.attempts.push('');
       this.attemptCharacters.push(this.convertPhraseToDisplayCharacters(this.phraseSchema.phrase, true));
-      this.stateLoadingAttempts.status = 'EMPTY';
     }
   }
 
@@ -91,23 +91,27 @@ export class PhraseComponent implements OnInit {
       return;
     }
 
-    this.stateSubmission = { status: 'EMPTY' };
-
     this.attempts[this.cursor[0]] = this.convertDisplayCharactersToPhrase(this.attemptCharacters[this.cursor[0]]);
 
     if (this.isAuthenticated) {
-      this.service.submitAttempt({ phrase_id: this.phraseSchema.phrase_id, phrase: this.attempts[this.cursor[0]] }).subscribe({
-        error: err => {
-          this.stateSubmission = returnErrorState(err);
-        },
-      });
+      try {
+        await firstValueFrom(this.service.submitAttempt({ phrase_id: this.phraseSchema.phrase_id, phrase: this.attempts[this.cursor[0]] }));
+        this.stateSubmission.status = 'EMPTY';
+
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      } catch (err: any) {
+        this.stateSubmission = returnErrorState(err);
+      }
     }
+
+    this.stateSubmission.status = 'EMPTY';
 
     this.attemptAccuracyMaps.push(this.checkPhraseAccuracy(this.attempts[this.cursor[0]], this.phraseSchema.phrase));
 
     if (this.attempts[this.cursor[0]] === this.phraseSchema.phrase) {
       this.solved = true;
-      this.calendarService.setDateAsSolved(this.phraseSchema.date);
+      this.selectedColorMap = 0;
+      if (this.isAuthenticated) this.justSolved.emit(true);
       return;
     }
 
@@ -193,16 +197,18 @@ export class PhraseComponent implements OnInit {
       }
 
       const invalidWordErrors = attemptWords.filter(word => !result.includes(word)).map(word => `${word} is not a valid word`);
+      if (invalidWordErrors.length > 0) {
+        return {
+          status: 'ERROR',
+          messages: invalidWordErrors,
+        };
+      }
 
-      return { status: 'ERROR', messages: invalidWordErrors };
+      return { status: 'EMPTY' };
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      return {
-        status: 'ERROR',
-        messages:
-          err.error && typeof err.error === 'object' && err.error.type === 'GuessPhraseError' ? [err.error.message] : ['An unknown error occured'],
-      };
+      return returnErrorState(err);
     }
   }
 
@@ -353,5 +359,19 @@ export class PhraseComponent implements OnInit {
 
       this.selectedColorMap = this.cursor[1] + 1;
     }
+  }
+
+  @HostListener('window:resize')
+  getFontSize(): string {
+    const rules = FONT_SIZE_RULES[this.longestWord];
+    if (!rules) return '';
+
+    const w = window.innerWidth;
+    for (const [maxWidth, px] of rules) {
+      if (w <= maxWidth) {
+        return `calc(100% - ${px}px)`;
+      }
+    }
+    return '';
   }
 }
