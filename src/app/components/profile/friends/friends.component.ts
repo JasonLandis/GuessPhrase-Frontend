@@ -95,6 +95,7 @@ export class FriendsComponent implements OnInit {
   }
 
   public acceptFriendRequest(username: string): void {
+    this.stateAcceptOrDeclineRequest.status = 'LOADING';
     this.addFriendForm.patchValue({ username });
     this.friendsService.sendFriendRequest(this.addFriendForm.value as TUsernameSchema).subscribe({
       next: () => {
@@ -109,6 +110,7 @@ export class FriendsComponent implements OnInit {
   }
 
   public declineFriendRequest(username: string): void {
+    this.stateAcceptOrDeclineRequest.status = 'LOADING';
     this.friendsService.declineFriendRequest({ username: username } as TUsernameSchema).subscribe({
       next: () => {
         this.incomingRequests = this.incomingRequests.filter(u => u !== username);

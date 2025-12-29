@@ -44,7 +44,7 @@
     }
   }
   @if (!solved) {
-    <button (click)="submitAttempt()" class="global-button">Submit</button>
+    <button (click)="submitAttempt()" class="global-button" [disabled]="stateSubmission.status === 'LOADING'">Submit</button>
     @if (stateSubmission.status === 'LOADING') {
       <div class="submit-loading">Saving...</div>
     } @else if (stateSubmission.status === 'ERROR') {

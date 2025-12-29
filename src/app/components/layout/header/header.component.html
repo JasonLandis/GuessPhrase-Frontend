@@ -1,7 +1,10 @@
 <div class="header-container">
-  <a [routerLink]="['/']">
-    <div class="title">GuessPhrase</div>
-    <div class="subtext">a word puzzle game</div>
+  <a [routerLink]="['/']" class="logo-container">
+    <img src="logo.png" alt="" class="logo" />
+    <div>
+      <div class="title">GuessPhrase</div>
+      <div class="subtext">a word puzzle game</div>
+    </div>
   </a>
   <div class="links">
     @if (username) {

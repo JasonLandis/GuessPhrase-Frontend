@@ -34,7 +34,12 @@
     <div class="title">Delete Account</div>
     <div class="warning">This action cannot be undone. Please type CONFIRM before proceeding.</div>
     <input [(ngModel)]="confirmText" id="confirm" type="text" placeholder="CONFIRM" class="global-input" />
-    <button class="global-button global-delete delete-button" [disabled]="confirmText !== 'CONFIRM'" (click)="deleteAccount()">Delete</button>
+    <button
+      class="global-button global-delete delete-button"
+      [disabled]="confirmText !== 'CONFIRM' || stateDeleteAccount.status === 'LOADING'"
+      (click)="deleteAccount()">
+      Delete
+    </button>
     <div class="state-message">
       @if (stateDeleteAccount.status === 'LOADING') {
         <div>Deleting...</div>

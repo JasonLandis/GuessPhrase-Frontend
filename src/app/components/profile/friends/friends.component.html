@@ -46,8 +46,15 @@
         <div class="friend">
           <div class="username">{{ username }}</div>
           <div class="buttons">
-            <button class="global-button accept" (click)="acceptFriendRequest(username)">Accept</button>
-            <button class="global-button" (click)="declineFriendRequest(username)">Decline</button>
+            <button
+              class="global-button accept"
+              (click)="acceptFriendRequest(username)"
+              [disabled]="stateAcceptOrDeclineRequest.status === 'LOADING'">
+              Accept
+            </button>
+            <button class="global-button" (click)="declineFriendRequest(username)" [disabled]="stateAcceptOrDeclineRequest.status === 'LOADING'">
+              Decline
+            </button>
           </div>
         </div>
       }
@@ -86,7 +93,12 @@
       Removing {{ friendToRemove }} as a friend will delete all existing data associated with them. Please type the user's username to confirm.
     </div>
     <input [(ngModel)]="confirmText" id="confirm" type="text" [placeholder]="friendToRemove" class="global-input" />
-    <button class="global-button global-delete friends-button" [disabled]="confirmText !== friendToRemove" (click)="removeFriend()">Remove</button>
+    <button
+      class="global-button global-delete friends-button"
+      [disabled]="confirmText !== friendToRemove || stateRemoveFriend.status === 'LOADING'"
+      (click)="removeFriend()">
+      Remove
+    </button>
     <div class="state-message">
       @if (stateRemoveFriend.status === 'LOADING') {
         <div class="loading">Removing...</div>
