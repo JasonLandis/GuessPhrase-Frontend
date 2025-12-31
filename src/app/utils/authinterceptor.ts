@@ -1,7 +1,10 @@
 import { HttpHandlerFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { AuthService } from '../components/auth/auth.service';
-import { switchMap, catchError } from 'rxjs';
+import { switchMap, Subject, take } from 'rxjs';
+
+let refreshing = false;
+const refresh$ = new Subject<string>();
 
 export function authInterceptor(req: HttpRequest<unknown>, next: HttpHandlerFn) {
   req = req.clone({ withCredentials: true });
@@ -12,26 +15,42 @@ export function authInterceptor(req: HttpRequest<unknown>, next: HttpHandlerFn) 
   const token = localStorage.getItem('accessToken');
   if (!token) return next(req);
 
-  const payload = JSON.parse(atob(token.split('.')[1]));
-  const now = Math.floor(Date.now() / 1000);
+  const exp = JSON.parse(atob(token.split('.')[1])).exp;
+  const now = Date.now() / 1000;
 
-  if (payload.exp && payload.exp < now) {
-    const authService = inject(AuthService);
-    return authService.refresh().pipe(
-      switchMap((newToken: string) => {
-        authService.setUser(newToken);
-        const newReq = req.clone({
-          headers: req.headers.set('Authorization', `Bearer ${newToken}`),
-        });
-        return next(newReq);
-      }),
-      catchError(() => next(req))
+  if (exp > now) {
+    return next(
+      req.clone({
+        headers: req.headers.set('Authorization', `Bearer ${token}`),
+      })
     );
   }
 
-  const newReq = req.clone({
-    headers: req.headers.set('Authorization', `Bearer ${token}`),
-  });
+  const authService = inject(AuthService);
 
-  return next(newReq);
+  if (!refreshing) {
+    refreshing = true;
+    authService.refresh().subscribe({
+      next: token => {
+        refreshing = false;
+        authService.setUser(token);
+        refresh$.next(token);
+      },
+      error: () => {
+        refreshing = false;
+        refresh$.error(null);
+      },
+    });
+  }
+
+  return refresh$.pipe(
+    take(1),
+    switchMap(token =>
+      next(
+        req.clone({
+          headers: req.headers.set('Authorization', `Bearer ${token}`),
+        })
+      )
+    )
+  );
 }
