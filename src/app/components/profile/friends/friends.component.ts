@@ -68,6 +68,7 @@ export class FriendsComponent implements OnInit {
     this.stateAddFriend.status = 'LOADING';
     this.friendsService.sendFriendRequest(this.addFriendForm.value as TUsernameSchema).subscribe({
       next: () => {
+        this.addFriendForm.reset();
         this.stateAddFriend = { status: 'SUCCESS', messages: [`Request successfully sent to ${this.addFriendForm.value.username}`] };
       },
       error: err => {
@@ -101,6 +102,7 @@ export class FriendsComponent implements OnInit {
       next: () => {
         this.friends.push(username);
         this.incomingRequests = this.incomingRequests.filter(u => u !== username);
+        this.addFriendForm.reset();
         this.stateAcceptOrDeclineRequest.status = 'EMPTY';
       },
       error: err => {

@@ -41,7 +41,8 @@ src/
 
 #### authinterceptor.ts
 - Intercepts every http request and adds the Authorization header with the access token from local storage if one exists.
-- **Excludes the auth/refresh endpoint.**
+- Calls the refresh endpoint if the access token is expired to attempt to generate a new pair of tokens.
+- **Excludes the refresh, login, and register endpoints.**
 
 #### zodvalidator.ts
 - Uses schemas defined with zod in shared library to validate forms.

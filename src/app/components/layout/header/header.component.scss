@@ -55,7 +55,7 @@
       position: relative;
 
       &:hover .dropdown-container,
-      .dropdown-container:hover {
+      .dropdown-container:focus-within {
         pointer-events: auto;
         opacity: 1;
       }

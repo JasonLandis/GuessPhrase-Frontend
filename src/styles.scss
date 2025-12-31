@@ -22,6 +22,11 @@
   --dull-yellow: rgb(116, 117, 91);
 }
 
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-six) var(--background);
+}
+
 body {
   margin: 0;
   color: var(--font-default);

@@ -33,6 +33,10 @@
 
     .username {
       font-size: 1.3em;
+
+      @media (max-width: 500px) {
+        font-size: calc(100% - 1px);
+      }
     }
 
     .accept {
