@@ -46,27 +46,15 @@ export class StatsComponent implements OnInit {
   public calendarDates: string[] = []; // [yyyy-mm-dd, yyyy-mm-dd]
   public dateString = ''; // December 25th, 2025
 
-  public earliestDate = '2025-01-01';
   public today = new Date();
 
   public state: TState = { status: 'LOADING' };
 
   public ngOnInit(): void {
-    const startYear = +this.earliestDate.substring(0, 4);
+    const startYear = 2026;
     this.applicableYears = Array.from({ length: this.today.getFullYear() - startYear + 1 }, (_, i) => startYear + i);
 
-    const start = new Date(this.selectedYear, 0, 1);
-    this.firstDayIndex = start.getDay();
-    const nextYear = new Date(this.selectedYear + 1, 0, 1);
-    for (let d = start; d < nextYear; d.setDate(d.getDate() + 1)) {
-      this.dates.push(d.toISOString().slice(0, 10));
-      this.tooltips[d.toISOString().slice(0, 10)] = d.toLocaleDateString('en-US', {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      });
-    }
+    this.createDateGraph();
 
     const today = new Date();
     this.selectedDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().split('T')[0];
@@ -84,6 +72,21 @@ export class StatsComponent implements OnInit {
         this.state = returnErrorState(err);
       },
     });
+  }
+
+  public createDateGraph(): void {
+    const start = new Date(this.selectedYear, 0, 1);
+    this.firstDayIndex = start.getDay();
+    const nextYear = new Date(this.selectedYear + 1, 0, 1);
+    for (let d = start; d < nextYear; d.setDate(d.getDate() + 1)) {
+      this.dates.push(d.toISOString().slice(0, 10));
+      this.tooltips[d.toISOString().slice(0, 10)] = d.toLocaleDateString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      });
+    }
   }
 
   public getFriends(): void {
@@ -116,6 +119,7 @@ export class StatsComponent implements OnInit {
     if (this.selectedMonthIndex === -1) {
       this.selectedMonthIndex = 11;
       this.selectedYear--;
+      this.createDateGraph();
     }
     this.setCalendarDisplay();
   }
@@ -125,11 +129,12 @@ export class StatsComponent implements OnInit {
     if (this.selectedMonthIndex === 12) {
       this.selectedMonthIndex = 0;
       this.selectedYear++;
+      this.createDateGraph();
     }
     this.setCalendarDisplay();
   }
 
-  private setCalendarDisplay(): void {
+  public setCalendarDisplay(): void {
     this.calendarDates = [];
     const selectedMonthStart = new Date(this.selectedYear, this.selectedMonthIndex, 1);
     const selectedMonthEnd = new Date(this.selectedYear, this.selectedMonthIndex + 1, 0);

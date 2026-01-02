@@ -50,7 +50,6 @@ export class PhraseManagementComponent implements OnInit {
   public dateString = ''; // December 25th, 2025
   public tooltips: Record<string, string> = {};
 
-  public earliestDate = '2025-01-01';
   public today = new Date();
   public todayDate = ''; // yyyy-mm-dd
 
@@ -87,21 +86,10 @@ export class PhraseManagementComponent implements OnInit {
   public deleteDateData: TUserPhraseManagementDateDataSchema | null = null;
 
   public ngOnInit(): void {
-    const startYear = +this.earliestDate.substring(0, 4);
-    this.applicableYears = Array.from({ length: this.today.getFullYear() - startYear + 1 }, (_, i) => startYear + i);
+    const startYear = 2026;
+    this.applicableYears = Array.from({ length: this.today.getFullYear() - startYear + 2 }, (_, i) => startYear + i);
 
-    const start = new Date(this.selectedYear, 0, 1);
-    this.firstDayIndex = start.getDay();
-    const nextYear = new Date(this.selectedYear + 1, 0, 1);
-    for (let d = start; d < nextYear; d.setDate(d.getDate() + 1)) {
-      this.dates.push(d.toISOString().slice(0, 10));
-      this.tooltips[d.toISOString().slice(0, 10)] = d.toLocaleDateString('en-US', {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      });
-    }
+    this.createDateGraph();
 
     const today = new Date();
     this.selectedDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().split('T')[0];
@@ -122,6 +110,23 @@ export class PhraseManagementComponent implements OnInit {
     });
   }
 
+  public createDateGraph(): void {
+    const start = new Date(this.selectedYear, 0, 1);
+    this.firstDayIndex = start.getDay();
+    const nextYear = new Date(this.selectedYear + 1, 0, 1);
+    this.tooltips = {};
+    this.dates = [];
+    for (let d = new Date(start); d < nextYear; d = new Date(d.setDate(d.getDate() + 1))) {
+      this.tooltips[d.toISOString().slice(0, 10)] = d.toLocaleDateString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      });
+      this.dates.push(d.toISOString().slice(0, 10));
+    }
+  }
+
   public getFriends(): void {
     this.profileService.getFriends().subscribe({
       next: result => {
@@ -139,6 +144,7 @@ export class PhraseManagementComponent implements OnInit {
     if (this.selectedMonthIndex === -1) {
       this.selectedMonthIndex = 11;
       this.selectedYear--;
+      this.createDateGraph();
     }
     this.setCalendarDisplay();
   }
@@ -148,11 +154,12 @@ export class PhraseManagementComponent implements OnInit {
     if (this.selectedMonthIndex === 12) {
       this.selectedMonthIndex = 0;
       this.selectedYear++;
+      this.createDateGraph();
     }
     this.setCalendarDisplay();
   }
 
-  private setCalendarDisplay(): void {
+  public setCalendarDisplay(): void {
     this.calendarDates = [];
     const selectedMonthStart = new Date(this.selectedYear, this.selectedMonthIndex, 1);
     const selectedMonthEnd = new Date(this.selectedYear, this.selectedMonthIndex + 1, 0);

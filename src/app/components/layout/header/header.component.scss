@@ -34,7 +34,13 @@
     opacity: 0.7;
     transition: opacity 0.1s;
 
-    &:hover {
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        opacity: 1;
+      }
+    }
+
+    &.open {
       opacity: 1;
     }
 
@@ -51,13 +57,19 @@
       }
     }
 
+    button {
+      all: unset;
+      cursor: pointer;
+    }
+
     .dropdown {
       position: relative;
 
-      &:hover .dropdown-container,
-      .dropdown-container:focus-within {
-        pointer-events: auto;
-        opacity: 1;
+      @media (hover: hover) and (pointer: fine) {
+        &:hover .dropdown-container {
+          pointer-events: auto;
+          opacity: 1;
+        }
       }
 
       .dropdown-container {
@@ -72,6 +84,11 @@
         outline: 0.4em solid var(--background);
         z-index: 1;
 
+        &.open {
+          pointer-events: auto;
+          opacity: 1;
+        }
+
         .dropdown-content {
           display: flex;
           flex-direction: column;
@@ -83,8 +100,14 @@
             font-size: 0.8em;
             padding: 0.5em 1em;
 
-            &:hover {
-              background-color: var(--accent-four);
+            @media (hover: hover) and (pointer: fine) {
+              &:hover {
+                background-color: var(--accent-four);
+              }
+            }
+
+            &:active {
+              background-color: var(--accent-five);
             }
 
             &:first-child {

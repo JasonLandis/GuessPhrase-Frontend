@@ -6,23 +6,23 @@
       <div class="subtext">a word puzzle game</div>
     </div>
   </a>
-  <div class="links">
+  <div class="links" [class.open]="dropdownOpen">
     @if (username) {
-      <div class="dropdown">
+      <button class="dropdown" (click)="toggleDropdown()">
         <a [routerLink]="['/stats']" class="auth-link">
           <img src="user.png" alt="" />
           <div>{{ username }}</div>
         </a>
-        <div class="dropdown-container">
-          <div class="dropdown-content">
+        <div class="dropdown-container" [class.open]="dropdownOpen">
+          <button class="dropdown-content" (click)="$event.stopPropagation()">
             <a [routerLink]="['/stats']">User Stats</a>
             <a [routerLink]="['/friends']">Friends</a>
             <a [routerLink]="['/phrase-management']">Manage Phrases</a>
             <a [routerLink]="['/settings']">Account Settings</a>
             <button (click)="logout()">Logout</button>
-          </div>
+          </button>
         </div>
-      </div>
+      </button>
     } @else {
       <a [routerLink]="['/login']" class="auth-link">
         <img src="no_user.png" alt="" />

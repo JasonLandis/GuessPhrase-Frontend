@@ -65,8 +65,10 @@
       font-size: 1.5em;
       outline: 0.15em solid var(--accent-six);
 
-      &:hover {
-        background-color: var(--accent-three);
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          background-color: var(--accent-three);
+        }
       }
 
       &:active {
@@ -77,8 +79,10 @@
     .active {
       background-color: var(--accent-five);
 
-      &:hover {
-        background-color: var(--accent-five);
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          background-color: var(--accent-five);
+        }
       }
     }
 
@@ -147,8 +151,10 @@
         font-size: calc(100% - 5px);
       }
 
-      &:hover {
-        transform: scale(0.95);
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          transform: scale(0.95);
+        }
       }
 
       &:active {
@@ -194,8 +200,10 @@
     padding: 0 0.3em;
     margin-bottom: 0.2em;
 
-    &:hover {
-      opacity: 0.5;
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        opacity: 0.5;
+      }
     }
   }
 }

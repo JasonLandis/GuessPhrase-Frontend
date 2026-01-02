@@ -14,8 +14,10 @@
     cursor: pointer;
     margin-inline: 0.4em;
 
-    &:hover {
-      text-decoration: underline;
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        text-decoration: underline;
+      }
     }
   }
 }
@@ -51,8 +53,10 @@
   font-weight: bold;
   margin-top: 1.4em;
 
-  &:hover {
-    opacity: 0.9;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      opacity: 0.9;
+    }
   }
 
   &:active {

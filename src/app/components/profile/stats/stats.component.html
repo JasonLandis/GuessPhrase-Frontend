@@ -52,9 +52,11 @@
   @if (displayLargeCalendar) {
     <div class="date-chart-section">
       <div class="header">
-        <select [(ngModel)]="selectedYear">
+        <select
+          [(ngModel)]="selectedYear"
+          (ngModelChange)="selectedDate = selectedYear + '-01-01'; selectedMonthIndex = 0; createDateGraph(); setCalendarDisplay()">
           @for (year of applicableYears; track $index) {
-            <option [value]="year">{{ year }}</option>
+            <option [ngValue]="year">{{ year }}</option>
           }
         </select>
         <div class="months">
@@ -73,7 +75,9 @@
           @for (date of dates; track $index; let i = $index) {
             <button
               class="box"
-              (click)="selectedDate = date"
+              (click)="
+                selectedDate = date; selectedYear = +date.substring(0, 4); selectedMonthIndex = +date.substring(5, 7) - 1; setCalendarDisplay()
+              "
               [attr.data-tip]="tooltips[date]"
               [class.none]="(stats.date_data[view] && !stats.date_data[view][date]) || !stats.date_data[view]"
               [class.complete]="stats.date_data[view] && stats.date_data[view][date] && stats.date_data[view][date].complete"
@@ -86,14 +90,12 @@
   } @else {
     <div class="calendar">
       <div class="header">
+        <button class="arrow" (click)="navigateLeft()" [disabled]="selectedYear === applicableYears[0] && selectedMonthIndex === 0">←</button>
+        <div class="month">{{ months[selectedMonthIndex] }} {{ selectedYear }}</div>
         <button
           class="arrow"
-          (click)="navigateLeft()"
-          [disabled]="selectedYear === +earliestDate.substring(0, 4) && selectedMonthIndex === +earliestDate.substring(5, 7) - 1">
-          ←
-        </button>
-        <div class="month">{{ months[selectedMonthIndex] }} {{ selectedYear }}</div>
-        <button class="arrow" (click)="navigateRight()" [disabled]="selectedYear === today.getFullYear() && selectedMonthIndex === today.getMonth()">
+          (click)="navigateRight()"
+          [disabled]="selectedYear === applicableYears[applicableYears.length - 1] && selectedMonthIndex === 11">
           →
         </button>
       </div>

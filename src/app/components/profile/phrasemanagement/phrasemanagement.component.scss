@@ -171,12 +171,14 @@
           z-index: 1;
         }
 
-        &:hover {
-          outline: 0.15em solid var(--accent-six);
-        }
+        @media (hover: hover) and (pointer: fine) {
+          &:hover {
+            outline: 0.15em solid var(--accent-six);
+          }
 
-        &:hover::after {
-          opacity: 1;
+          &:hover::after {
+            opacity: 1;
+          }
         }
       }
 
@@ -205,8 +207,10 @@
       cursor: pointer;
       font-size: 2.2em;
 
-      &:hover {
-        opacity: 0.5;
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          opacity: 0.5;
+        }
       }
 
       &:disabled {
@@ -245,8 +249,10 @@
       display: flex;
       flex-direction: column;
 
-      &:hover {
-        opacity: 0.8;
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          opacity: 0.8;
+        }
       }
 
       &:active {
@@ -274,8 +280,10 @@
 .active {
   outline: 0.15em solid var(--accent-seven) !important;
 
-  &:hover {
-    outline: 0.15em solid var(--accent-seven);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      outline: 0.15em solid var(--accent-seven);
+    }
   }
 }
 
@@ -357,9 +365,11 @@
     .create-button {
       background-color: var(--green);
 
-      &:hover {
-        background-color: var(--green);
-        opacity: 0.9;
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          background-color: var(--green);
+          opacity: 0.9;
+        }
       }
 
       &:active {

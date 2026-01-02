@@ -8,12 +8,7 @@
   <button class="global-modal-overlay" (click)="viewingDateModal = false"></button>
   <div class="date-modal">
     <div class="header">
-      <button
-        class="arrow"
-        (click)="navigateLeft()"
-        [disabled]="selectedYear === +earliestDate.substring(0, 4) && selectedMonthIndex === +earliestDate.substring(5, 7) - 1">
-        ←
-      </button>
+      <button class="arrow" (click)="navigateLeft()" [disabled]="selectedYear === startYear && selectedMonthIndex === 0">←</button>
       <div class="month">{{ months[selectedMonthIndex] }} {{ selectedYear }}</div>
       <button class="arrow" (click)="navigateRight()" [disabled]="selectedYear === today.getFullYear() && selectedMonthIndex === today.getMonth()">
         →

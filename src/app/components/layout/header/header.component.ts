@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, HostListener, inject, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
 
@@ -13,6 +13,8 @@ export class HeaderComponent implements OnInit {
   private authService = inject(AuthService);
 
   public username: string | null = null;
+
+  public dropdownOpen = false; // used for mobile dropdown toggle
 
   public ngOnInit(): void {
     this.authService.user$.subscribe(username => {
@@ -31,5 +33,17 @@ export class HeaderComponent implements OnInit {
         this.router.navigate(['/']);
       },
     });
+  }
+
+  public toggleDropdown(): void {
+    this.dropdownOpen = !this.dropdownOpen;
+  }
+
+  @HostListener('document:click', ['$event'])
+  public closeDropdown(event: Event): void {
+    const target = event.target as HTMLElement;
+    if (!target.closest('.dropdown')) {
+      this.dropdownOpen = false;
+    }
   }
 }

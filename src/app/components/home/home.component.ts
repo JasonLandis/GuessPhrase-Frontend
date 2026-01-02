@@ -46,7 +46,7 @@ export class HomeComponent implements OnInit {
   public calendarDates: string[] = []; // [yyyy-mm-dd, yyyy-mm-dd]
   public dateString = ''; // December 25th, 2025
 
-  public earliestDate = '2025-01-01';
+  public startYear = 2026;
   public today = new Date();
   public todayDate = ''; // yyyy-mm-dd
 
