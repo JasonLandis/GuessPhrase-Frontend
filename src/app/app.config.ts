@@ -1,6 +1,6 @@
 import { ApplicationConfig, provideAppInitializer, provideZoneChangeDetection, inject, ErrorHandler } from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter, Router, withInMemoryScrolling } from '@angular/router';
 import * as Sentry from '@sentry/angular';
 import { AuthService } from './components/auth/auth.service';
 import { authInterceptor } from './utils/authinterceptor';
@@ -10,7 +10,13 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideHttpClient(withInterceptors([authInterceptor])),
-    provideRouter(routes),
+    provideRouter(
+      routes,
+      withInMemoryScrolling({
+        scrollPositionRestoration: 'top',
+        anchorScrolling: 'enabled',
+      })
+    ),
     {
       provide: ErrorHandler,
       useValue: Sentry.createErrorHandler(),
