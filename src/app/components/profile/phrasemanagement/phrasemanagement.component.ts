@@ -221,6 +221,7 @@ export class PhraseManagementComponent implements OnInit {
     this.stateCreate.status = 'LOADING';
     this.phraseManagementService.createPhrase(this.createForm.value as TCreatePhraseSchema).subscribe({
       next: (result: number) => {
+        this.managementData.phrases['TOTAL'] += 1;
         if (this.managementData.date_data['TOTAL'][this.selectedDate]) {
           this.managementData.date_data['TOTAL'][this.selectedDate].push({
             phrase_id: result,
@@ -238,7 +239,14 @@ export class PhraseManagementComponent implements OnInit {
             },
           ];
         }
-        this.managementData.date_data[`U-${this.createForm.value.to_user}`][this.selectedDate] = [
+        const userKey = `U-${this.createForm.value.to_user}`;
+        if (!this.managementData.date_data[userKey]) {
+          this.managementData.date_data[userKey] = {};
+          this.managementData.phrases[userKey] = 0;
+        }
+
+        this.managementData.phrases[userKey] += 1;
+        this.managementData.date_data[userKey][this.selectedDate] = [
           {
             phrase_id: result,
             phrase: this.createForm.controls.phrase.value,
@@ -292,7 +300,9 @@ export class PhraseManagementComponent implements OnInit {
     this.stateDelete.status = 'LOADING';
     this.phraseManagementService.deletePhrase(this.deleteDateData!.phrase_id).subscribe({
       next: () => {
+        this.managementData.phrases['TOTAL'] -= 1;
         delete this.managementData.date_data['TOTAL'][this.selectedDate];
+        this.managementData.phrases[`U-${this.deleteDateData!.to_user}`] -= 1;
         delete this.managementData.date_data[`U-${this.deleteDateData!.to_user}`][this.selectedDate];
         this.clearData('DELETE');
         this.stateDelete.status = 'EMPTY';
