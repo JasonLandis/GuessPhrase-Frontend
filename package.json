@@ -4,7 +4,7 @@
     "ng": "ng",
     "build": "ng build --configuration production",
     "dev": "ng serve",
-    "start": "npx serve -s dist/guessphrase-frontend -l $PORT",
+    "start": "npx serve -s dist/guessphrase-frontend/browser -l $PORT",
     "lint": "ng lint",
     "prettier": "prettier --config .prettierrc.json src --write"
   },
