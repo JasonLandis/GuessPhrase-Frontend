@@ -174,7 +174,7 @@ export class PhraseComponent implements OnInit {
       return { status: 'ERROR', messages: ['The phrase is missing some characters'] };
     }
 
-    const attemptPhrase = this.convertDisplayCharactersToPhrase(characters);
+    const attemptPhrase = this.convertDisplayCharactersToPhrase(characters).toLocaleLowerCase();
     if (attemptPhrase === phrase) {
       return { status: 'LOADING' };
     }
