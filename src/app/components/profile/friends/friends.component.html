@@ -2,7 +2,7 @@
 <div class="friends-container">
   @if (stateFriends.status === 'LOADING') {
     <div class="friend">
-      <div class="subtext">Loading friends...</div>
+      <div class="subtext global-loading">Loading friends...</div>
     </div>
   } @else if (stateFriends.status === 'ERROR') {
     <div class="friend">
@@ -30,7 +30,7 @@
 <div class="friends-container">
   @if (stateIncomingRequests.status === 'LOADING') {
     <div class="friend">
-      <div class="subtext">Loading incoming friend requests...</div>
+      <div class="subtext global-loading">Loading incoming friend requests...</div>
     </div>
   } @else if (stateIncomingRequests.status === 'ERROR') {
     <div class="friend">
@@ -75,7 +75,7 @@
       }
       <button type="submit" class="global-button friends-button" [disabled]="stateAddFriend.status === 'LOADING'">Send request</button>
       @if (stateAddFriend.status === 'LOADING') {
-        <div class="loading">Sending...</div>
+        <div class="loading global-loading">Sending...</div>
       } @else if (stateAddFriend.status === 'ERROR') {
         <div class="server-error">{{ stateAddFriend.messages[0] }}</div>
       } @else if (stateAddFriend.status === 'SUCCESS') {
@@ -101,7 +101,7 @@
     </button>
     <div class="state-message">
       @if (stateRemoveFriend.status === 'LOADING') {
-        <div class="loading">Removing...</div>
+        <div class="loading global-loading">Removing...</div>
       } @else if (stateRemoveFriend.status === 'ERROR') {
         <div class="server-error">{{ stateRemoveFriend.messages[0] }}</div>
       }

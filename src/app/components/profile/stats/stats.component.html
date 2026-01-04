@@ -1,5 +1,5 @@
 @if (state.status === 'LOADING') {
-  <div>Loading...</div>
+  <div class="global-loading">Loading stats...</div>
 } @else if (state.status === 'ERROR') {
   <div class="error">{{ state.messages[0] }}</div>
 } @else {

@@ -161,6 +161,7 @@ export class HomeComponent implements OnInit {
   }
 
   private getGlobalDateData(): void {
+    this.stateDateData.status = 'LOADING';
     this.service.getGlobalDateData().subscribe({
       next: result => {
         this.dateData = result;
@@ -173,6 +174,7 @@ export class HomeComponent implements OnInit {
   }
 
   private getUserDateData(): void {
+    this.stateDateData.status = 'LOADING';
     this.service.getUserDateData(this.selectedFriend).subscribe({
       next: result => {
         this.dateData = result;

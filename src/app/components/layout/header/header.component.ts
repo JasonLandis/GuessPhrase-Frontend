@@ -23,16 +23,16 @@ export class HeaderComponent implements OnInit {
   }
 
   public logout(): void {
+    this.username = null;
     this.authService.logout().subscribe({
       next: () => {
         this.authService.removeUser();
-        this.router.navigate(['/']);
       },
       error: () => {
         this.authService.removeUser();
-        this.router.navigate(['/']);
       },
     });
+    this.router.navigate(['/']);
   }
 
   public toggleDropdown(): void {

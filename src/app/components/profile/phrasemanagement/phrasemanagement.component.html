@@ -1,5 +1,5 @@
 @if (statePage.status === 'LOADING') {
-  <div>Loading...</div>
+  <div class="global-loading">Loading phrase management data...</div>
 } @else if (statePage.status === 'ERROR') {
   <div class="error">{{ statePage.messages[0] }}</div>
 } @else {
@@ -89,7 +89,7 @@
           <button
             (click)="selectedDate = date"
             [class.no-phrase]="
-              (managementData.date_data[view] && !managementData.date_data[view][date]) || (!managementData.date_data[view] && date < todayDate)
+              (managementData.date_data[view] && !managementData.date_data[view][date]) || (!managementData.date_data[view] && date <= todayDate)
             "
             [class.old-phrase]="managementData.date_data[view] && managementData.date_data[view][date] && date <= todayDate"
             [class.upcoming]="date > todayDate"
@@ -225,7 +225,7 @@
       }
       <button type="submit" class="global-button submit-button" [disabled]="stateCreate.status === 'LOADING'">Create</button>
       @if (stateCreate.status === 'LOADING') {
-        <div class="loading">Loading...</div>
+        <div class="loading global-loading">Loading...</div>
       } @else if (stateCreate.status === 'ERROR') {
         <div class="server-error">{{ stateCreate.messages[0] }}</div>
       }
@@ -253,7 +253,7 @@
       }
       <button type="submit" class="global-button submit-button" [disabled]="stateUpdate.status === 'LOADING'">Update</button>
       @if (stateUpdate.status === 'LOADING') {
-        <div class="loading">Loading...</div>
+        <div class="loading global-loading">Loading...</div>
       } @else if (stateUpdate.status === 'ERROR') {
         <div class="server-error">{{ stateUpdate.messages[0] }}</div>
       }
@@ -278,11 +278,11 @@
         </div>
       }
       @if (selectedDate <= todayDate) {
-        <div class="warning">Deleting this phrase is irreversible because this date is in the past.</div>
+        <div class="warning">Deleting this phrase is irreversible.</div>
       }
       <button type="submit" class="global-button global-delete submit-button" [disabled]="stateDelete.status === 'LOADING'">Confirm Delete</button>
       @if (stateDelete.status === 'LOADING') {
-        <div class="loading">Loading...</div>
+        <div class="loading global-loading">Loading...</div>
       } @else if (stateDelete.status === 'ERROR') {
         <div class="server-error">{{ stateDelete.messages[0] }}</div>
       }

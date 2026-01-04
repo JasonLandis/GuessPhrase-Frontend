@@ -1,5 +1,5 @@
 @if (stateLoadingAttempts.status === 'LOADING') {
-  <div>Loading attempts...</div>
+  <div class="global-loading">Loading attempts...</div>
 } @else if (stateLoadingAttempts.status === 'ERROR') {
   <div class="error">{{ stateLoadingAttempts.messages[0] }}</div>
 } @else {
@@ -46,7 +46,7 @@
   @if (!solved) {
     <button (click)="submitAttempt()" class="global-button" [disabled]="stateSubmission.status === 'LOADING'">Submit</button>
     @if (stateSubmission.status === 'LOADING') {
-      <div class="submit-loading">Saving...</div>
+      <div class="submit-loading global-loading">Saving...</div>
     } @else if (stateSubmission.status === 'ERROR') {
       <div class="submit-errors">
         @for (message of stateSubmission.messages; track $index) {

@@ -12,7 +12,7 @@
     </div>
     <div class="state-message">
       @if (stateVerifyEmail.status === 'LOADING') {
-        <div>Sending Email...</div>
+        <div class="global-loading">Sending email...</div>
       } @else if (stateVerifyEmail.status === 'ERROR') {
         <div class="error">{{ stateVerifyEmail.messages[0] }}</div>
       } @else if (stateVerifyEmail.status === 'SUCCESS') {
@@ -42,7 +42,7 @@
     </button>
     <div class="state-message">
       @if (stateDeleteAccount.status === 'LOADING') {
-        <div>Deleting...</div>
+        <div class="global-loading">Deleting...</div>
       } @else if (stateDeleteAccount.status === 'ERROR') {
         <div class="error">{{ stateDeleteAccount.messages[0] }}</div>
       }

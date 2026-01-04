@@ -26,7 +26,7 @@
   }
   <button type="submit" class="global-button" [disabled]="state.status === 'LOADING'">Submit</button>
   @if (state.status === 'LOADING') {
-    <div class="loading">Loading...</div>
+    <div class="loading global-loading">Loading...</div>
   } @else if (state.status === 'ERROR') {
     <div class="server-error">{{ state.messages[0] }}</div>
   }

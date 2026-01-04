@@ -15,7 +15,7 @@
       </button>
     </div>
     @if (this.stateFriendsList.status === 'LOADING') {
-      <div class="friends">Loading friends list...</div>
+      <div class="friends global-loading">Loading friends list...</div>
     } @else if (this.stateFriendsList.status === 'ERROR') {
       <div class="friends error">{{ this.stateFriendsList.messages[0] }}</div>
     } @else if (friends.length > 0) {
@@ -36,8 +36,10 @@
       @for (date of calendarDates; track $index) {
         <button
           (click)="navigateToDate(date)"
-          [class.no-phrase]="(dateData[date] === undefined && isAuthenticated) || (!isAuthenticated && date > todayDate)"
-          [class.solved]="dateData[date] === true"
+          [class.no-phrase]="
+            (dateData[date] === undefined && isAuthenticated) || (!isAuthenticated && date > todayDate) || stateDateData.status === 'LOADING'
+          "
+          [class.solved]="dateData[date] === true && stateDateData.status !== 'LOADING'"
           [class.inactive]="date === ''"
           [class.current-day]="date === this.date && (phraseUsername ? phraseUsername === selectedFriend : selectedFriend === '')">
           <div class="number">{{ date[8] === '0' ? date.substring(9, 11) : date.substring(8, 11) }}</div>
@@ -45,16 +47,20 @@
       }
     </div>
     @if (stateDateData.status === 'LOADING') {
-      <div class="state-date-data">Loading data...</div>
+      <div class="state-date-data global-loading">Loading data...</div>
     } @else if (stateDateData.status === 'ERROR') {
       <div class="state-date-data error">{{ stateDateData.messages[0] }}</div>
     }
   </div>
 }
 @if (statePhraseSchema.status === 'LOADING') {
-  <div>Loading Phrase...</div>
+  <div class="message-container">
+    <div class="global-loading">Loading phrase...</div>
+  </div>
 } @else if (statePhraseSchema.status === 'ERROR') {
-  <div class="error">{{ statePhraseSchema.messages[0] }}</div>
+  <div class="message-container">
+    <div class="error">{{ statePhraseSchema.messages[0] }}</div>
+  </div>
 } @else if (phraseSchema) {
   <app-phrase [phraseSchema]="phraseSchema" (justSolved)="updateCalendar()"></app-phrase>
 }

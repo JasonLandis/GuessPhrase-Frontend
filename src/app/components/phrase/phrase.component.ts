@@ -96,7 +96,6 @@ export class PhraseComponent implements OnInit {
     if (this.isAuthenticated) {
       try {
         await firstValueFrom(this.service.submitAttempt({ phrase_id: this.phraseSchema.phrase_id, phrase: this.attempts[this.cursor[0]] }));
-        this.stateSubmission.status = 'EMPTY';
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } catch (err: any) {
@@ -104,14 +103,13 @@ export class PhraseComponent implements OnInit {
       }
     }
 
-    this.stateSubmission.status = 'EMPTY';
-
     this.attemptAccuracyMaps.push(this.checkPhraseAccuracy(this.attempts[this.cursor[0]], this.phraseSchema.phrase));
 
     if (this.attempts[this.cursor[0]] === this.phraseSchema.phrase) {
       this.solved = true;
       this.selectedColorMap = 0;
       if (this.isAuthenticated) this.justSolved.emit(true);
+      if (this.stateSubmission.status !== 'ERROR') this.stateSubmission.status = 'EMPTY';
       return;
     }
 
@@ -122,6 +120,8 @@ export class PhraseComponent implements OnInit {
     this.cursor[1] = 0;
     this.cursor[2] = 0;
     this.selectedColorMap = 1;
+
+    if (this.stateSubmission.status !== 'ERROR') this.stateSubmission.status = 'EMPTY';
   }
 
   public moveCursorBack(del: boolean): void {
@@ -176,8 +176,7 @@ export class PhraseComponent implements OnInit {
 
     const attemptPhrase = this.convertDisplayCharactersToPhrase(characters);
     if (attemptPhrase === phrase) {
-      this.solved = true;
-      return { status: 'EMPTY' };
+      return { status: 'LOADING' };
     }
 
     const attemptWords: string[] = [];
@@ -204,7 +203,7 @@ export class PhraseComponent implements OnInit {
         };
       }
 
-      return { status: 'EMPTY' };
+      return { status: 'LOADING' };
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {

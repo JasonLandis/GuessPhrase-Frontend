@@ -15,7 +15,7 @@
     }
     <button type="submit" class="global-button" [disabled]="stateLogin.status === 'LOADING'">Submit</button>
     @if (stateLogin.status === 'LOADING') {
-      <div class="loading">Loading...</div>
+      <div class="loading global-loading">Loading...</div>
     } @else if (stateLogin.status === 'ERROR') {
       <div class="server-error">{{ stateLogin.messages[0] }}</div>
     }
@@ -35,7 +35,7 @@
     }
     <button type="submit" class="global-button" [disabled]="stateSendResetPassword.status === 'LOADING'">Submit</button>
     @if (stateSendResetPassword.status === 'LOADING') {
-      <div class="loading">Sending...</div>
+      <div class="loading global-loading">Sending...</div>
     } @else if (stateSendResetPassword.status === 'ERROR') {
       <div class="server-error">{{ stateSendResetPassword.messages[0] }}</div>
     } @else if (stateSendResetPassword.status === 'SUCCESS') {
