@@ -3,8 +3,8 @@
   "scripts": {
     "ng": "ng",
     "build": "ng build --configuration production",
-    "dev": "ng serve",
     "start": "npx serve -s dist/guessphrase-frontend/browser -l $PORT",
+    "start:dev": "ng serve",
     "lint": "ng lint",
     "prettier": "prettier --config .prettierrc.json src --write"
   },
