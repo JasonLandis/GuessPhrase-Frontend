@@ -38,7 +38,8 @@ export function authInterceptor(req: HttpRequest<unknown>, next: HttpHandlerFn) 
       },
       error: () => {
         refreshing = false;
-        refresh$.error(null);
+        authService.removeUser();
+        refresh$.error(new Error());
       },
     });
   }
