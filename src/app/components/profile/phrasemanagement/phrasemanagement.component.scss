@@ -58,11 +58,12 @@
     width: 100%;
     display: flex;
     justify-content: space-evenly;
+    text-align: center;
 
     .label {
       font-size: 0.9em;
       margin-bottom: 0.2em;
-      opacity: 0.6;
+      color: var(--font-faded);
     }
 
     .stat {
@@ -293,7 +294,7 @@
 
 .upcoming {
   opacity: 1 !important;
-  background-color: var(--accent-five) !important;
+  background-color: var(--accent-four) !important;
 }
 
 .upcoming-phrase {

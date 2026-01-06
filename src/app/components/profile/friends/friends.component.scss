@@ -37,6 +37,16 @@
       @media (max-width: 500px) {
         font-size: calc(100% - 1px);
       }
+
+      @media (max-width: 400px) {
+        font-size: calc(100% + 1px);
+      }
+    }
+
+    button {
+      @media (max-width: 500px) {
+        font-size: calc(100% - 2px);
+      }
     }
 
     .accept {

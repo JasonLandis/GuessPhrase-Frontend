@@ -65,7 +65,7 @@
               [class.orange]="letterColorMaps[selectedColorMap][key] === 'orange'"
               [class.purple]="letterColorMaps[selectedColorMap][key] === 'purple'"
               [class.gray]="letterColorMaps[selectedColorMap][key] === 'gray'"
-              (click)="key === '⌫' ? moveCursorBack(true) : moveCursorForward(key)">
+              (click)="key === '←' ? moveCursorBack(true) : moveCursorForward(key)">
               {{ key }}
             </button>
           }
