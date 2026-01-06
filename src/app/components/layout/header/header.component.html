@@ -11,7 +11,7 @@
       <button class="dropdown" (click)="toggleDropdown()">
         <a [routerLink]="['/stats']" class="auth-link">
           <img src="user.png" alt="" />
-          <div>{{ username }}</div>
+          <div class="username">{{ username }}</div>
         </a>
         <div class="dropdown-container" [class.open]="dropdownOpen">
           <button class="dropdown-content" (click)="$event.stopPropagation()">

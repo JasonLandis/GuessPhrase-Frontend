@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { StatsService } from './stats.service';
 import { ProfileService } from '../profile.service';
+import { AuthService } from '../../auth/auth.service';
 import { TUserStatsCollectionSchema } from '@jlandis1/guessphrase-shared';
 import { TState } from '../../../models/state';
 import { returnErrorState } from '../../../utils/returnerrorstate';
@@ -16,6 +17,9 @@ import { returnErrorState } from '../../../utils/returnerrorstate';
 export class StatsComponent implements OnInit {
   private statsService = inject(StatsService);
   private profileService = inject(ProfileService);
+  private authService = inject(AuthService);
+
+  public username = '';
 
   public stats: TUserStatsCollectionSchema = {
     phrases: {},
@@ -51,6 +55,10 @@ export class StatsComponent implements OnInit {
   public state: TState = { status: 'LOADING' };
 
   public ngOnInit(): void {
+    this.authService.user$.subscribe(result => {
+      this.username = result!;
+    });
+
     const startYear = 2026;
     this.applicableYears = Array.from({ length: this.today.getFullYear() - startYear + 1 }, (_, i) => startYear + i);
 

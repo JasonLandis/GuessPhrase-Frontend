@@ -3,6 +3,7 @@
 } @else if (state.status === 'ERROR') {
   <div class="error">{{ state.messages[0] }}</div>
 } @else {
+  <div class="user-bar">{{ username }}</div>
   <div class="top-bar">
     <div class="section-one">
       <select [(ngModel)]="view">

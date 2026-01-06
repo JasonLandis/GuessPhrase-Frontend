@@ -4,7 +4,6 @@
 
 .footer-container {
   text-align: center;
-  font-size: 0.9em;
   padding: 2em 0 1em 0;
   opacity: 0.6;
 
@@ -13,6 +12,7 @@
     all: unset;
     cursor: pointer;
     margin-inline: 0.4em;
+    font-size: 0.9em;
 
     @media (hover: hover) and (pointer: fine) {
       &:hover {

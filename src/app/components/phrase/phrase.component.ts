@@ -39,7 +39,7 @@ export class PhraseComponent implements OnInit {
   public keyboard: string[][] = [
     ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
     ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
-    ['Z', 'X', 'C', 'V', 'B', 'N', 'M', '⌫'],
+    ['Z', 'X', 'C', 'V', 'B', 'N', 'M', '←'],
   ];
 
   public longestWord = 0;
@@ -143,7 +143,7 @@ export class PhraseComponent implements OnInit {
   }
 
   public moveCursorForward(key?: string): void {
-    if (key) this.attemptCharacters[this.cursor[0]][this.cursor[1]][this.cursor[2]] = key;
+    if (key) this.attemptCharacters[this.cursor[0]][this.cursor[1]][this.cursor[2]] = key.toLowerCase();
     if (this.cursor[2] < this.attemptCharacters[this.cursor[0]][this.cursor[1]].length - 1) {
       this.cursor[2]++;
     } else if (this.cursor[1] < this.attemptCharacters[this.cursor[0]].length - 1) {
@@ -174,7 +174,7 @@ export class PhraseComponent implements OnInit {
       return { status: 'ERROR', messages: ['The phrase is missing some characters'] };
     }
 
-    const attemptPhrase = this.convertDisplayCharactersToPhrase(characters).toLocaleLowerCase();
+    const attemptPhrase = this.convertDisplayCharactersToPhrase(characters).toLowerCase();
     if (attemptPhrase === phrase) {
       return { status: 'LOADING' };
     }
