@@ -225,7 +225,7 @@ export class PhraseManagementComponent implements OnInit {
         if (this.managementData.date_data['TOTAL'][this.selectedDate]) {
           this.managementData.date_data['TOTAL'][this.selectedDate].push({
             phrase_id: result,
-            phrase: this.createForm.controls.phrase.value,
+            phrase: this.createForm.controls.phrase.value.toLowerCase(),
             hint: this.createForm.controls.hint.value ?? undefined,
             to_user: this.createForm.controls.to_user.value,
           });
@@ -233,7 +233,7 @@ export class PhraseManagementComponent implements OnInit {
           this.managementData.date_data['TOTAL'][this.selectedDate] = [
             {
               phrase_id: result,
-              phrase: this.createForm.controls.phrase.value,
+              phrase: this.createForm.controls.phrase.value.toLowerCase(),
               hint: this.createForm.controls.hint.value ?? undefined,
               to_user: this.createForm.controls.to_user.value,
             },
@@ -249,7 +249,7 @@ export class PhraseManagementComponent implements OnInit {
         this.managementData.date_data[userKey][this.selectedDate] = [
           {
             phrase_id: result,
-            phrase: this.createForm.controls.phrase.value,
+            phrase: this.createForm.controls.phrase.value.toLowerCase(),
             hint: this.createForm.controls.hint.value ?? undefined,
             to_user: this.createForm.controls.to_user.value,
           },
@@ -274,12 +274,12 @@ export class PhraseManagementComponent implements OnInit {
     this.phraseManagementService.updatePhrase(this.updateForm.value as TUpdatePhraseSchema).subscribe({
       next: () => {
         this.managementData.date_data['TOTAL'][this.selectedDate].find(p => p.phrase_id === this.updateForm.controls.phrase_id.value)!.phrase =
-          this.updateForm.controls.phrase.value;
+          this.updateForm.controls.phrase.value.toLowerCase();
         this.managementData.date_data['TOTAL'][this.selectedDate].find(p => p.phrase_id === this.updateForm.controls.phrase_id.value)!.hint =
           this.updateForm.controls.hint.value ?? undefined;
         this.managementData.date_data[`U-${this.updateUser}`][this.selectedDate].find(
           p => p.phrase_id === this.updateForm.controls.phrase_id.value
-        )!.phrase = this.updateForm.controls.phrase.value;
+        )!.phrase = this.updateForm.controls.phrase.value.toLowerCase();
         this.managementData.date_data[`U-${this.updateUser}`][this.selectedDate].find(
           p => p.phrase_id === this.updateForm.controls.phrase_id.value
         )!.hint = this.updateForm.controls.hint.value ?? undefined;
