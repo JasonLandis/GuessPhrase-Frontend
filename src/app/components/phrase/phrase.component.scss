@@ -41,7 +41,7 @@
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  margin: 2em 0 2em 0;
+  margin: 2em -2em 2em -2em;
 
   .word {
     font-size: 1em;
@@ -123,16 +123,16 @@
   .row {
     font-size: 1.5em;
     display: flex;
-    margin: 0.2em;
+    margin: 0.125em;
 
     .key {
       all: unset;
       background-color: var(--accent-three);
       color: var(--font-default);
       font-size: 0.8em;
-      width: 1.6em;
-      height: 35px;
-      margin-inline: 0.25em;
+      width: 1.8em;
+      height: 45px;
+      margin-inline: 0.15em;
       border-radius: 0.3em;
       display: flex;
       justify-content: center;
@@ -140,15 +140,38 @@
       cursor: pointer;
 
       @media (max-width: 450px) {
-        font-size: calc(100% - 8px);
+        font-size: calc(100% - 6px);
+        height: 43px;
+      }
+
+      @media (max-width: 425px) {
+        font-size: calc(100% - 7px);
+        height: 42px;
       }
 
       @media (max-width: 400px) {
-        font-size: calc(100% - 3px);
+        font-size: calc(100% - 2px);
+        height: 40px;
       }
 
-      @media (max-width: 350px) {
+      @media (max-width: 360px) {
+        font-size: calc(100% - 3px);
+        height: 38px;
+      }
+
+      @media (max-width: 340px) {
+        font-size: calc(100% - 4px);
+        height: 37px;
+      }
+
+      @media (max-width: 320px) {
         font-size: calc(100% - 5px);
+        height: 36px;
+      }
+
+      @media (max-width: 300px) {
+        font-size: calc(100% - 4px);
+        height: 35px;
       }
 
       @media (hover: hover) and (pointer: fine) {
