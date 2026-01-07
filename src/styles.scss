@@ -53,6 +53,10 @@ input {
   }
 }
 
+button {
+  touch-action: manipulation;
+}
+
 .global-button {
   all: unset;
   text-align: center;
@@ -107,6 +111,8 @@ select {
   cursor: pointer;
   font-size: 1em;
   padding: 0.5em 0.8em;
+  color: var(--font-default);
+  font-family: 'Roboto Slab';
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
@@ -123,6 +129,7 @@ select {
   appearance: base-select;
   margin-top: 0.3em;
   color: var(--font-default);
+  font-family: 'Roboto Slab';
   background-color: var(--accent-two);
   border: 0.15em solid var(--accent-six);
   outline: none;
@@ -136,10 +143,10 @@ option {
     &:hover {
       background-color: var(--accent-five);
     }
-  }
 
-  &:active {
-    background-color: var(--accent-six);
+    &:active {
+      background-color: var(--accent-six);
+    }
   }
 }
 

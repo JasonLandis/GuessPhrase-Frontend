@@ -9,7 +9,7 @@
   <div class="links" [class.open]="dropdownOpen">
     @if (username) {
       <button class="dropdown" (click)="toggleDropdown()">
-        <a [routerLink]="['/stats']" class="auth-link">
+        <a [routerLink]="['/stats']" class="auth-link" (click)="$event.stopPropagation()">
           <img src="user.png" alt="" />
           <div class="username">{{ username }}</div>
         </a>

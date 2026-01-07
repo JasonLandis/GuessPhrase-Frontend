@@ -5,6 +5,7 @@ import * as Sentry from '@sentry/angular';
 import { AuthService } from './components/auth/auth.service';
 import { authInterceptor } from './utils/authinterceptor';
 import { routes } from './app.routes';
+import { firstValueFrom } from 'rxjs';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -27,8 +28,16 @@ export const appConfig: ApplicationConfig = {
     },
     provideAppInitializer(() => {
       // Runs on initial page load and every full page refresh
-      const token = localStorage.getItem('accessToken');
-      if (token) inject(AuthService).setUser(token);
+      const authService = inject(AuthService);
+
+      return firstValueFrom(authService.refresh())
+        .then(token => {
+          localStorage.setItem('accessToken', token);
+          authService.setUser(token);
+        })
+        .catch(() => {
+          authService.removeUser();
+        });
     }),
   ],
 };
