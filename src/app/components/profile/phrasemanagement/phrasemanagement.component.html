@@ -211,7 +211,7 @@
     <form [formGroup]="createForm" (ngSubmit)="createPhrase()">
       <div class="title">Create Phrase</div>
       <div class="description">{{ tooltips[selectedDate] }} for {{ createForm.value.to_user }}</div>
-      <input id="phrase" type="text" placeholder="Phrase" formControlName="phrase" class="global-input" />
+      <input id="phrase" type="text" placeholder="Phrase" formControlName="phrase" class="global-input phrase-input" />
       @if (triedCreate) {
         @for (error of zodErrorsCreate?.['phrase']; track $index) {
           <div class="form-error">{{ error }}</div>
@@ -239,7 +239,13 @@
     <form [formGroup]="updateForm" (ngSubmit)="updatePhrase()">
       <div class="title">Update Phrase</div>
       <div class="description">{{ tooltips[selectedDate] }} for {{ updateUser }}</div>
-      <input id="phrase" type="text" placeholder="Phrase" formControlName="phrase" class="global-input" [value]="updateForm.value.phrase" />
+      <input
+        id="phrase"
+        type="text"
+        placeholder="Phrase"
+        formControlName="phrase"
+        class="global-input phrase-input"
+        [value]="updateForm.value.phrase" />
       @if (triedUpdate) {
         @for (error of zodErrorsUpdate?.['phrase']; track $index) {
           <div class="form-error">{{ error }}</div>
