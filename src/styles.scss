@@ -107,7 +107,16 @@ button {
 }
 
 select {
-  appearance: base-select;
+  appearance: none;
+  @supports (appearance: base-select) {
+    &,
+    &::picker(select) {
+      appearance: base-select;
+    }
+  }
+}
+
+select {
   background-color: var(--accent-two);
   border: none;
   outline: none;
@@ -145,7 +154,6 @@ select {
 }
 
 ::picker(select) {
-  appearance: base-select;
   margin-top: 0.3em;
   color: var(--font-default);
   font-family: 'Roboto Slab';
