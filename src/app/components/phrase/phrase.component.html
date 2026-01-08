@@ -11,7 +11,7 @@
     }
   }
   @if (phraseSchema.hint) {
-    @if (hintRevealed && !solved) {
+    @if (hintRevealed || solved) {
       <div class="hint">{{ phraseSchema.hint }}</div>
     } @else if (!solved) {
       <button (click)="hintRevealed = true" class="global-button">Hint</button>
