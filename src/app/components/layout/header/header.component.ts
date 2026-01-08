@@ -21,6 +21,8 @@ export class HeaderComponent implements OnInit {
     this.authService.user$.subscribe(username => {
       this.username = username;
     });
+
+    this.isMobile = window.innerWidth <= 450;
   }
 
   public logout(): void {
