@@ -29,6 +29,8 @@ export class VerifyEmailComponent implements OnInit {
       return;
     }
 
+    this.body.token = token;
+
     this.authService.verifyEmail(this.body).subscribe({
       next: result => {
         this.authService.setUser(result);
