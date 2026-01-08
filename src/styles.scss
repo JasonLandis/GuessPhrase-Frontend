@@ -119,20 +119,18 @@ select {
   display: flex;
   align-items: center;
   border-radius: 0.4em;
+  background-image: url("data:image/svg+xml;utf8,<svg fill='white' height='24' viewBox='0 0 18 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 20px;
+
+  @media (max-width: 400px) {
+    background-size: 15px;
+    background-position: right 7px center;
+  }
 
   &::picker-icon {
-    content: '';
-    width: 20px;
-    height: 20px;
-    background-image: url("data:image/svg+xml;utf8,<svg fill='white' height='24' viewBox='0 0 18 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>");
-
-    @media (max-width: 400px) {
-      background-image: url("data:image/svg+xml;utf8,<svg fill='white' height='20' viewBox='0 0 16 22' width='20' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>");
-    }
-
-    @media (max-width: 300px) {
-      background-image: url("data:image/svg+xml;utf8,<svg fill='white' height='18' viewBox='0 0 14 20' width='18' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>");
-    }
+    display: none;
   }
 
   @media (hover: hover) and (pointer: fine) {
