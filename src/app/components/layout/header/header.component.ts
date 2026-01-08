@@ -15,6 +15,7 @@ export class HeaderComponent implements OnInit {
   public username: string | null = null;
 
   public dropdownOpen = false; // used for mobile dropdown toggle
+  public isMobile = false;
 
   public ngOnInit(): void {
     this.authService.user$.subscribe(username => {
@@ -45,5 +46,10 @@ export class HeaderComponent implements OnInit {
     if (!target.closest('.dropdown')) {
       this.dropdownOpen = false;
     }
+  }
+
+  @HostListener('window:resize')
+  public setMobile(): void {
+    this.isMobile = window.innerWidth <= 450;
   }
 }
