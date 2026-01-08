@@ -54,7 +54,10 @@ input {
 }
 
 button {
-  touch-action: manipulation;
+  touch-action: manipulation !important;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
 }
 
 .global-button {
@@ -113,6 +116,24 @@ select {
   padding: 0.5em 0.8em;
   color: var(--font-default);
   font-family: 'Roboto Slab';
+  display: flex;
+  align-items: center;
+  border-radius: 0.4em;
+
+  &::picker-icon {
+    content: '';
+    width: 20px;
+    height: 20px;
+    background-image: url("data:image/svg+xml;utf8,<svg fill='white' height='24' viewBox='0 0 18 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>");
+
+    @media (max-width: 400px) {
+      background-image: url("data:image/svg+xml;utf8,<svg fill='white' height='20' viewBox='0 0 16 22' width='20' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>");
+    }
+
+    @media (max-width: 300px) {
+      background-image: url("data:image/svg+xml;utf8,<svg fill='white' height='18' viewBox='0 0 14 20' width='18' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>");
+    }
+  }
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
