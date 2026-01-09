@@ -1,6 +1,6 @@
 import { Routes, Router } from '@angular/router';
 import { inject } from '@angular/core';
-import { authGuard } from './utils/authGuard';
+import { authGuard } from './utils/authguard';
 import { HomeComponent } from './components/home/home.component';
 import { LoginComponent } from './components/auth/login/login.component';
 import { RegisterComponent } from './components/auth/register/register.component';
