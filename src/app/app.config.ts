@@ -32,8 +32,10 @@ export const appConfig: ApplicationConfig = {
 
       return firstValueFrom(authService.refresh())
         .then(token => {
-          localStorage.setItem('accessToken', token);
-          authService.setUser(token);
+          if (token) {
+            localStorage.setItem('accessToken', token);
+            authService.setUser(token);
+          }
         })
         .catch(() => {
           authService.removeUser();

@@ -29,8 +29,8 @@ export class AuthService {
     return this.http.post<void>(`${environment.apiUrl}/auth/logout`, {});
   }
 
-  public refresh(): Observable<string> {
-    return this.http.post<string>(`${environment.apiUrl}/auth/refresh`, {}, { withCredentials: true });
+  public refresh(): Observable<string | null> {
+    return this.http.post<string | null>(`${environment.apiUrl}/auth/refresh`, {}, { withCredentials: true });
   }
 
   public setUser(token: string): void {
