@@ -69,8 +69,9 @@ export class FriendsComponent implements OnInit {
     this.friendsService.sendFriendRequest(this.addFriendForm.value as TUsernameSchema).subscribe({
       next: () => {
         this.triedSubmitAddFriend = false;
+        const friend = this.addFriendForm.value.username;
         this.addFriendForm.reset();
-        this.stateAddFriend = { status: 'SUCCESS', messages: [`Request successfully sent to ${this.addFriendForm.value.username}`] };
+        this.stateAddFriend = { status: 'SUCCESS', messages: [`Request successfully sent to ${friend}`] };
       },
       error: err => {
         this.stateAddFriend = returnErrorState(err);

@@ -33,8 +33,14 @@ export function authInterceptor(req: HttpRequest<unknown>, next: HttpHandlerFn) 
     authService.refresh().subscribe({
       next: token => {
         refreshing = false;
-        authService.setUser(token);
-        refresh$.next(token);
+        if (token) {
+          authService.setUser(token);
+          refresh$.next(token);
+          refresh$.complete();
+        } else {
+          authService.removeUser();
+          refresh$.complete();
+        }
       },
       error: () => {
         refreshing = false;
