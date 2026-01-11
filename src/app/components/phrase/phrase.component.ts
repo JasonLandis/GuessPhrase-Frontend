@@ -297,7 +297,7 @@ export class PhraseComponent implements OnInit {
     for (let i = 0; i < words.length; i++) {
       const chars: string[] = [];
       for (let j = 0; j < words[i].length; j++) {
-        if (this.attemptAccuracyMaps.length > 0 && this.attemptAccuracyMaps[this.attemptAccuracyMaps.length - 1][i][j] === 'green') {
+        if (this.attemptAccuracyMaps.length > 0 && this.attemptAccuracyMaps.some(x => x[i][j] === 'green')) {
           chars.push(words[i][j]);
           continue;
         }
