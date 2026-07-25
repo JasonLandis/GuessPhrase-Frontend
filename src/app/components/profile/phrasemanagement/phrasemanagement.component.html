@@ -211,13 +211,13 @@
     <form [formGroup]="createForm" (ngSubmit)="createPhrase()">
       <div class="title">Create Phrase</div>
       <div class="description">{{ tooltips[selectedDate] }} for {{ createForm.value.to_user }}</div>
-      <input id="phrase" type="text" placeholder="Phrase" formControlName="phrase" class="global-input phrase-input" />
+      <input id="phrase" type="text" placeholder="phrase" formControlName="phrase" class="global-input phrase-input" />
       @if (triedCreate) {
         @for (error of zodErrorsCreate?.['phrase']; track $index) {
           <div class="form-error">{{ error }}</div>
         }
       }
-      <input id="hint" type="text" placeholder="Hint (optional)" formControlName="hint" class="global-input" />
+      <input id="hint" type="text" placeholder="hint (optional)" formControlName="hint" class="global-input" />
       @if (triedCreate) {
         @for (error of zodErrorsCreate?.['hint']; track $index) {
           <div class="form-error">{{ error }}</div>
@@ -242,7 +242,7 @@
       <input
         id="phrase"
         type="text"
-        placeholder="Phrase"
+        placeholder="phrase"
         formControlName="phrase"
         class="global-input phrase-input"
         [value]="updateForm.value.phrase" />
@@ -251,7 +251,7 @@
           <div class="form-error">{{ error }}</div>
         }
       }
-      <input id="hint" type="text" placeholder="Hint (optional)" formControlName="hint" class="global-input" />
+      <input id="hint" type="text" placeholder="hint (optional)" formControlName="hint" class="global-input" />
       @if (triedUpdate) {
         @for (error of zodErrorsUpdate?.['hint']; track $index) {
           <div class="form-error">{{ error }}</div>
