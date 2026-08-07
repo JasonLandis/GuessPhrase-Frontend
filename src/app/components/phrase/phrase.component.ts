@@ -101,6 +101,8 @@ export class PhraseComponent implements OnInit {
       } catch (err: any) {
         this.stateSubmission = returnErrorState(err);
       }
+    } else {
+      await firstValueFrom(this.service.submitUnauthenticatedAttempt({ phrase_id: this.phraseSchema.phrase_id, phrase: this.attempts[this.cursor[0]] }));
     }
 
     this.attemptAccuracyMaps.push(this.checkPhraseAccuracy(this.attempts[this.cursor[0]], this.phraseSchema.phrase));

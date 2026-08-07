@@ -18,6 +18,10 @@ export class PhraseService {
     return this.http.post<void>(`${environment.apiUrl}/api/phrase/attempt`, attempt);
   }
 
+  public submitUnauthenticatedAttempt(attempt: TSubmitPhraseAttemptSchema): Observable<void> {
+    return this.http.post<void>(`${environment.apiUrl}/api/phrase/unauthenticated-attempt`, attempt);
+  }
+
   public validateWords(words: TWordsSchema): Observable<string[]> {
     return this.http.post<string[]>(`${environment.apiUrl}/api/phrase/validate-words`, words);
   }
